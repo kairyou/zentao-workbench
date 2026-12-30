@@ -92,6 +92,7 @@ npx -y @zentao-workbench/mcp --check
 | `zentao_whoami` | 校验连接并返回当前用户, 禅道 API 版本 (`v1`/`v2`) 与读写模式 |
 | `zentao_list_my_items` | 查询个人或指定成员的任务 / Bug / 需求, 支持状态, 到期 (`overdue`/`due-today`/`due-soon`/`attention`) 与关键字筛选 |
 | `zentao_get_item` | 获取任务 / Bug / 需求完整详情 (归一化 Markdown, 含验收标准, 关联项, 工时, 附件列表与最近评论) |
+| `zentao_get_item_images` | 拉取任务 / Bug / 需求的鉴权内联截图与图片附件, 返回 MCP 标准 `image` 内容块供多模态 Agent 直接看图 (自动校验魔数与大小上限) |
 | `zentao_list_programs` | 列出可访问的项目集 |
 | `zentao_list_projects` | 列出指定项目集下的项目 |
 | `zentao_list_executions` | 列出指定项目下的执行 / 迭代 |

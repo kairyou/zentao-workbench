@@ -1,22 +1,24 @@
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult, ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
-import type {
-  BrowseProject,
-  BugTransitionInput,
-  ExecutionRef,
-  ProgramRef,
-  TaskEffort,
-  TaskEffortInput,
-  TaskTransitionInput,
-  WorkItemDetail,
-  WorkItemKind,
-  WorkItemSummary,
-  WorkRelation,
-  ZenTaoBuildOption,
-  ZenTaoConnection,
-  ZenTaoMember,
-  ZenTaoUser,
-  ZenTaoWriteResult,
+import {
+  type BrowseProject,
+  type BugTransitionInput,
+  type ExecutionRef,
+  type ProgramRef,
+  sniffImageMime,
+  type TaskEffort,
+  type TaskEffortInput,
+  type TaskTransitionInput,
+  type WorkItemDetail,
+  type WorkItemKind,
+  type WorkItemSummary,
+  type WorkRelation,
+  type ZenTaoBuildOption,
+  type ZenTaoConnection,
+  type ZenTaoFile,
+  type ZenTaoMember,
+  type ZenTaoUser,
+  type ZenTaoWriteResult,
 } from "@zentao-workbench/client";
 import { z } from "zod";
 import {
@@ -37,6 +39,7 @@ export interface ZenTaoMcpClient {
   getTask(id: number): Promise<WorkItemDetail>;
   getBug(id: number): Promise<WorkItemDetail>;
   getStory(id: number): Promise<WorkItemDetail>;
+  downloadFile(url: string): Promise<ZenTaoFile>;
   browsePrograms(): Promise<ProgramRef[]>;
   browseProjects(programId: number): Promise<BrowseProject[]>;
   projectExecutions(projectId: number): Promise<ExecutionRef[]>;
@@ -98,6 +101,54 @@ const WRITE_LIFECYCLE_ANNOTATIONS: ToolAnnotations = {
 
 const WORK_ITEM_KIND_SCHEMA = z.enum(["task", "bug", "story"]);
 const POSITIVE_INT_SCHEMA = z.number().int().positive();
+const ALLOWED_MCP_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp"]);
+const IMAGE_ATTACHMENT_EXTS = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_TOTAL_IMAGE_BYTES = 5 * 1024 * 1024;
+
+interface ImageCandidate {
+  index: number;
+  url: string;
+  label: string;
+  source: "inline" | "attachment";
+}
+
+function collectImageCandidates(
+  detail: WorkItemDetail,
+  includeAttachments: boolean,
+): ImageCandidate[] {
+  const seen = new Set<string>();
+  const candidates: ImageCandidate[] = [];
+
+  for (const img of detail.images) {
+    if (!img.url || seen.has(img.url)) continue;
+    seen.add(img.url);
+    candidates.push({
+      index: candidates.length + 1,
+      url: img.url,
+      label: img.alt?.trim() || `inline image #${candidates.length + 1}`,
+      source: "inline",
+    });
+  }
+
+  if (includeAttachments) {
+    for (const attachment of detail.attachments ?? []) {
+      const ext = (attachment.extension ?? attachment.name.split(".").pop() ?? "")
+        .trim()
+        .toLowerCase();
+      if (!IMAGE_ATTACHMENT_EXTS.has(ext) || !attachment.url || seen.has(attachment.url)) continue;
+      seen.add(attachment.url);
+      candidates.push({
+        index: candidates.length + 1,
+        url: attachment.url,
+        label: attachment.name,
+        source: "attachment",
+      });
+    }
+  }
+
+  return candidates;
+}
 
 function jsonToolResult(payload: unknown): CallToolResult {
   return {
@@ -311,6 +362,126 @@ export function createZenTaoMcpServer(options: CreateZenTaoMcpServerOptions): Mc
         return textToolResult(
           formatWorkItemDetailMarkdown(detail, { includeComments, maxComments }),
         );
+      }),
+  );
+
+  server.registerTool(
+    "zentao_get_item_images",
+    {
+      title: "Inspect screenshots on a ZenTao work item",
+      description:
+        "Download authenticated inline screenshots (and optional image attachments) from a ZenTao task, bug, or story and return them as MCP image blocks so multimodal agents can inspect UI bugs directly.",
+      inputSchema: {
+        kind: WORK_ITEM_KIND_SCHEMA.describe("Work item kind: task, bug, or story."),
+        id: POSITIVE_INT_SCHEMA.describe("Numeric ZenTao item ID."),
+        indices: z
+          .array(POSITIVE_INT_SCHEMA)
+          .max(5)
+          .optional()
+          .describe("Optional 1-based image indices to fetch (e.g. [1, 2])."),
+        maxImages: z
+          .number()
+          .int()
+          .min(1)
+          .max(5)
+          .default(3)
+          .describe("Maximum images to return when indices is omitted (1-5, default: 3)."),
+        includeAttachments: z
+          .boolean()
+          .default(true)
+          .describe("Also include PNG/JPEG/GIF/WebP attachments (default: true)."),
+      },
+      annotations: READ_ONLY_ANNOTATIONS,
+    },
+    ({ kind, id, indices, maxImages, includeAttachments }) =>
+      runTool(async () => {
+        const client = getClient();
+        const detail = await fetchDetail(client, kind, id);
+        const ref = itemRef(kind, id);
+        const allCandidates = collectImageCandidates(detail, includeAttachments);
+
+        if (allCandidates.length === 0) {
+          return textToolResult(`No images found on ${ref}.`);
+        }
+
+        const selected = indices?.length
+          ? [...new Set(indices)]
+              .map((idx) => allCandidates.find((c) => c.index === idx))
+              .filter((c): c is ImageCandidate => c !== undefined)
+          : allCandidates.slice(0, maxImages);
+
+        if (selected.length === 0) {
+          return errorToolResult(
+            `Requested image indices are out of range for ${ref} (available: 1..${allCandidates.length}).`,
+          );
+        }
+
+        const loadedSummary: string[] = [];
+        const skippedSummary: string[] = [];
+        const imageBlocks: Array<{ type: "image"; data: string; mimeType: string }> = [];
+        let totalBytes = 0;
+
+        for (const candidate of selected) {
+          try {
+            const file = await client.downloadFile(candidate.url);
+            const size = file.bytes.byteLength;
+            if (size === 0) {
+              skippedSummary.push(`#${candidate.index} (${candidate.label}): empty file`);
+              continue;
+            }
+            if (size > MAX_IMAGE_BYTES) {
+              skippedSummary.push(
+                `#${candidate.index} (${candidate.label}): exceeds 2 MB limit (${Math.round(size / 1024)} KB)`,
+              );
+              continue;
+            }
+            if (totalBytes + size > MAX_TOTAL_IMAGE_BYTES) {
+              skippedSummary.push(
+                `#${candidate.index} (${candidate.label}): skipped to stay within 5 MB total limit`,
+              );
+              continue;
+            }
+            const sniffed = sniffImageMime(file.bytes);
+            if (!sniffed || !ALLOWED_MCP_IMAGE_MIMES.has(sniffed)) {
+              skippedSummary.push(
+                `#${candidate.index} (${candidate.label}): unsupported or non-image content`,
+              );
+              continue;
+            }
+            totalBytes += size;
+            loadedSummary.push(
+              `#${candidate.index} (${candidate.label}, ${sniffed}, ${Math.max(1, Math.round(size / 1024))} KB)`,
+            );
+            imageBlocks.push({
+              type: "image",
+              data: Buffer.from(file.bytes).toString("base64"),
+              mimeType: sniffed,
+            });
+          } catch (error) {
+            skippedSummary.push(
+              `#${candidate.index} (${candidate.label}): ${formatErrorMessage(error)}`,
+            );
+          }
+        }
+
+        const lines = [
+          `Images for ${ref}: returned ${imageBlocks.length} of ${allCandidates.length} available (${Math.round(totalBytes / 1024)} KB total).`,
+        ];
+        if (loadedSummary.length > 0) {
+          lines.push(`Loaded: ${loadedSummary.join("; ")}`);
+        }
+        if (skippedSummary.length > 0) {
+          lines.push(`Skipped: ${skippedSummary.join("; ")}`);
+        }
+        if (!indices?.length && allCandidates.length > maxImages) {
+          lines.push(
+            `More images available (${maxImages + 1}..${allCandidates.length}); pass indices to fetch them.`,
+          );
+        }
+
+        return {
+          content: [{ type: "text", text: lines.join("\n") }, ...imageBlocks],
+        };
       }),
   );
 

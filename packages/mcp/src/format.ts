@@ -173,7 +173,9 @@ export function formatWorkItemDetailMarkdown(
   if (detail.images.length > 0 || (detail.attachments?.length ?? 0) > 0) {
     lines.push("", "## Media & Attachments", "");
     if (detail.images.length > 0) {
-      lines.push(`- Inline images: ${detail.images.length}`);
+      lines.push(
+        `- Inline images: ${detail.images.length} (call \`zentao_get_item_images\` to view screenshots)`,
+      );
     }
     for (const file of detail.attachments ?? []) {
       const size = file.size !== undefined ? ` (${file.size} bytes)` : "";

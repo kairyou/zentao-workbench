@@ -90,6 +90,9 @@ const SAMPLE_TASK_DETAIL: WorkItemDetail = {
   availableActions: ["pause", "finish", "logHours", "assign", "comment"],
 };
 
+const SAMPLE_PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x01]);
+const SAMPLE_JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+
 function createMockClient(): ZenTaoMcpClient {
   return {
     baseUrl: "https://zentao.example.com/zentao",
@@ -106,6 +109,10 @@ function createMockClient(): ZenTaoMcpClient {
       kind: "story",
       title: "Role-based access control",
       canonicalUrl: "https://zentao.example.com/zentao/story-view-88.html",
+    }),
+    downloadFile: vi.fn().mockResolvedValue({
+      bytes: SAMPLE_PNG,
+      contentType: "application/octet-stream",
     }),
     browsePrograms: vi.fn().mockResolvedValue([{ id: 1, name: "Engineering", parent: 0 }]),
     browseProjects: vi
@@ -240,6 +247,109 @@ describe("ZenTao MCP Server (read tools, resources, prompts & read-only mode)", 
       expect(text).toContain("Reproduced locally");
       expect(text).not.toContain("Attached browser trace");
       expect(text).toContain("Attachment #9: trace.log");
+      expect(text).toContain("zentao_get_item_images");
+    } finally {
+      await close();
+    }
+  });
+
+  it("fetches authenticated screenshots as MCP image blocks and enforces size/MIME bounds", async () => {
+    const mockClient = createMockClient();
+    mockClient.getBug = vi.fn().mockResolvedValue({
+      ...SAMPLE_BUG_DETAIL,
+      images: [
+        { url: "https://zentao.example.com/img-1.png", alt: "Login error" },
+        { url: "https://zentao.example.com/img-2.html", alt: "Bad HTML" },
+        { url: "https://zentao.example.com/img-3.png", alt: "Huge screenshot" },
+      ],
+      attachments: [
+        {
+          id: 9,
+          name: "trace.log",
+          extension: "log",
+          size: 2048,
+          url: "https://zentao.example.com/f/9",
+        },
+        {
+          id: 10,
+          name: "console.jpg",
+          extension: "jpg",
+          size: 6,
+          url: "https://zentao.example.com/f/10",
+        },
+      ],
+    });
+    mockClient.downloadFile = vi.fn().mockImplementation(async (url: string) => {
+      if (url.endsWith("img-1.png"))
+        return { bytes: SAMPLE_PNG, contentType: "application/octet-stream" };
+      if (url.endsWith("img-2.html")) {
+        return { bytes: new TextEncoder().encode("<html>login</html>"), contentType: "image/png" };
+      }
+      if (url.endsWith("img-3.png")) {
+        const big = new Uint8Array(2 * 1024 * 1024 + 10);
+        big.set(SAMPLE_PNG);
+        return { bytes: big, contentType: "image/png" };
+      }
+      return { bytes: SAMPLE_JPEG, contentType: "image/jpg" };
+    });
+
+    const { mcpClient, close } = await connectTestPair({ mockClient });
+    try {
+      // Fetch first 3 candidates (inline #1 valid PNG, #2 spoofed HTML rejected, #3 >2MB rejected)
+      const firstBatch = await mcpClient.callTool({
+        name: "zentao_get_item_images",
+        arguments: { kind: "bug", id: 42, maxImages: 3 },
+      });
+      expect(firstBatch.isError).toBeFalsy();
+      const blocks = firstBatch.content as Array<{
+        type: string;
+        text?: string;
+        data?: string;
+        mimeType?: string;
+      }>;
+      const summary = blocks[0]?.text ?? "";
+      expect(summary).toContain("returned 1 of 4 available");
+      expect(summary).toContain("unsupported or non-image content");
+      expect(summary).toContain("exceeds 2 MB limit");
+      expect(summary).toContain("More images available (4..4)");
+      expect(blocks[1]).toEqual({
+        type: "image",
+        data: Buffer.from(SAMPLE_PNG).toString("base64"),
+        mimeType: "image/png",
+      });
+
+      // Fetch attachment image #4 explicitly via 1-based indices (trace.log was excluded)
+      const fourth = await mcpClient.callTool({
+        name: "zentao_get_item_images",
+        arguments: { kind: "bug", id: 42, indices: [4] },
+      });
+      const fourthBlocks = fourth.content as Array<{
+        type: string;
+        text?: string;
+        data?: string;
+        mimeType?: string;
+      }>;
+      expect(fourthBlocks[0]?.text).toContain("console.jpg");
+      expect(fourthBlocks[1]).toEqual({
+        type: "image",
+        data: Buffer.from(SAMPLE_JPEG).toString("base64"),
+        mimeType: "image/jpeg",
+      });
+
+      // Out-of-range index returns clear error
+      const outOfRange = await mcpClient.callTool({
+        name: "zentao_get_item_images",
+        arguments: { kind: "bug", id: 42, indices: [99] },
+      });
+      expect(outOfRange.isError).toBe(true);
+
+      // Item with no images returns friendly text
+      const noImages = await mcpClient.callTool({
+        name: "zentao_get_item_images",
+        arguments: { kind: "task", id: 101 },
+      });
+      expect(noImages.isError).toBeFalsy();
+      expect(firstText(noImages)).toContain("No images found on task#101");
     } finally {
       await close();
     }
