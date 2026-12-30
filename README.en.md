@@ -66,7 +66,7 @@ npx @zentao-workbench/cli install opencode
 npx @zentao-workbench/cli install vscode
 ```
 
-Useful flags: `--approve <code>` to confirm Orca permissions on first install, `--editor cursor` to choose editor CLI, `--version v0.1.3` to pin a version, `--from <local-file>` for offline install, `--base-url <mirror>` for custom mirrors, `--dry-run` to preview.
+Common flags: `--approve <code>` to confirm Orca permissions on first install, `--editor cursor` to choose editor CLI (`cursor` / `windsurf`); see [@zentao-workbench/cli](packages/cli/README.md) for all options.
 
 See [VS Code Extension Guide](docs/guides/vscode-extension.md) and [Desktop Plugins Guide](apps/desktop/README.md) for client details and capability matrix.
 

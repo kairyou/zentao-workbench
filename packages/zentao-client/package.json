@@ -1,6 +1,6 @@
 {
   "name": "@zentao-workbench/client",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Cross-version ZenTao PMS API client with normalized tasks, bugs, stories, efforts, comments, and authenticated media streams.",
   "license": "MIT",
   "homepage": "https://github.com/kairyou/zentao-workbench#readme",

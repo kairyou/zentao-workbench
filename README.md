@@ -66,7 +66,7 @@ npx @zentao-workbench/cli install opencode
 npx @zentao-workbench/cli install vscode
 ```
 
-常用参数: `--approve <授权码>` 确认 Orca 首次安装权限, `--editor cursor` 指定编辑器, `--version v0.1.3` 指定版本, `--from <本地包>` 离线安装, `--base-url <镜像地址>` 指定镜像源, `--dry-run` 预览步骤.
+常用参数: `--approve <授权码>` 确认 Orca 首次安装权限, `--editor cursor` 指定编辑器 (`cursor` / `windsurf`), 更多参数见 [@zentao-workbench/cli](packages/cli/README.md).
 
 详细配置与客户端能力差异见 [VS Code 扩展指南](docs/guides/vscode-extension.md) 与 [桌面 Agent 插件说明](apps/desktop/README.md).
 
