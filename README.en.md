@@ -17,16 +17,18 @@ Modern ZenTao PMS workbench for **VS Code** (plus Cursor / Windsurf / Open VSX I
 ## Preview
 
 <p align="center">
-  <img src="docs/screenshots/workbench.png" alt="ZenTao Workbench: task and bug list with due reminders, status filters, and Agent handoff" width="560">
+  <img src="docs/screenshots/workbench.png" alt="ZenTao Workbench list: personal/project views, tasks/bugs/stories tabs, status filters, and task hours" width="420">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/workbench-detail.png" alt="Work-item detail: metadata, linked story, work-hour progress, history, and lifecycle actions" width="420">
 </p>
 
-<p align="center"><em>Workbench sidebar (rendered with synthetic demo data): tasks, bugs, stories, due reminders, inline replies, and Agent handoff.</em></p>
+<p align="center"><em>Workbench sidebar &amp; detail view (rendered from the current UI with synthetic data): tasks, bugs, stories, work hours, due reminders, inline replies, and Agent handoff.</em></p>
 
 <details>
 <summary>View AI Commit Message gateway &amp; prompt settings</summary>
 
 <p align="center">
-  <img src="docs/screenshots/commit-settings.png" alt="AI Commit Message gateway and prompt configuration" width="620">
+  <img src="docs/screenshots/commit-settings.png" alt="AI Commit Message gateway, Agent CLI, and prompt configuration" width="660">
 </p>
 
 </details>

@@ -17,16 +17,18 @@
 ## 界面预览
 
 <p align="center">
-  <img src="docs/screenshots/workbench.png" alt="禅道工作台: 任务与 Bug 列表, 截止提醒, 状态筛选和 Agent 交接操作" width="560">
+  <img src="docs/screenshots/workbench.png" alt="禅道工作台列表: 个人/项目视图切换, 任务/Bug/需求标签, 多状态筛选与任务工时" width="420">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/workbench-detail.png" alt="工作项详情: 元数据, 关联需求, 工时概览, 评论历史与状态操作" width="420">
 </p>
 
-<p align="center"><em>工作台侧栏示例 (使用虚构数据生成): 任务, Bug, 需求浏览, 到期提醒, 图文回复与 Agent 交接.</em></p>
+<p align="center"><em>工作台侧栏与详情页 (由当前生产前端搭配虚构数据渲染): 任务 / Bug / 需求浏览, 工时进度, 到期提醒, 图文回复与 Agent 交接.</em></p>
 
 <details>
 <summary>查看 AI 提交信息网关与提示词配置界面</summary>
 
 <p align="center">
-  <img src="docs/screenshots/commit-settings.png" alt="AI 提交信息模型网关与提示词配置" width="620">
+  <img src="docs/screenshots/commit-settings.png" alt="AI 提交信息模型网关, Agent CLI 与提示词配置" width="660">
 </p>
 
 </details>
