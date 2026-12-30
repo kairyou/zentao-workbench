@@ -6,9 +6,10 @@
 
 <p align="center">
   <a href="https://github.com/kairyou/zentao-workbench/actions/workflows/ci.yml"><img src="https://github.com/kairyou/zentao-workbench/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=kairyou.zentao-workbench"><img src="https://img.shields.io/visual-studio-marketplace/v/kairyou.zentao-workbench?label=VS%20Code%20Marketplace" alt="VS Code Marketplace"></a>
   <a href="https://github.com/kairyou/zentao-workbench/releases"><img src="https://img.shields.io/github/v/release/kairyou/zentao-workbench" alt="GitHub Release"></a>
+  <a href="https://www.npmjs.com/package/@zentao-workbench/cli"><img src="https://img.shields.io/npm/v/@zentao-workbench/cli?label=%40zentao-workbench%2Fcli" alt="npm @zentao-workbench/cli"></a>
   <a href="https://www.npmjs.com/package/@zentao-workbench/client"><img src="https://img.shields.io/npm/v/@zentao-workbench/client?label=%40zentao-workbench%2Fclient" alt="npm @zentao-workbench/client"></a>
-  <a href="https://www.npmjs.com/package/@zentao-workbench/reminder-core"><img src="https://img.shields.io/npm/v/@zentao-workbench/reminder-core?label=%40zentao-workbench%2Freminder-core" alt="npm @zentao-workbench/reminder-core"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
@@ -43,22 +44,29 @@
 
 ## 安装使用
 
-### 一键安装 (推荐, 无需克隆仓库, 无需直连 GitHub)
+### 扩展商店安装 (VS Code / Cursor / Windsurf)
+
+在编辑器扩展视图搜索 **`ZenTao Workbench`** (`kairyou.zentao-workbench`) 直接安装:
+
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kairyou.zentao-workbench)
+- [Open VSX Registry](https://open-vsx.org/extension/kairyou/zentao-workbench) (Cursor / Windsurf / Trae 等)
+
+### 一键安装 (桌面 Agent 客户端 & 离线/国内源)
 
 需要 **Node.js >= 20**. `@zentao-workbench/cli` 已内置全部 5 个客户端的预构建安装包 (~5 MB), 通过 npm (支持国内 `npmmirror` 镜像) 即可一键安装:
 
 ```bash
-# VS Code (支持 --editor cursor / windsurf)
-npx @zentao-workbench/cli install vscode
-
 # 桌面 AI Coding Agent 客户端
 npx @zentao-workbench/cli install orca
 npx @zentao-workbench/cli install paseo
 npx @zentao-workbench/cli install dsh --profile desktop
 npx @zentao-workbench/cli install opencode
+
+# 命令行安装 VS Code / Cursor / Windsurf 扩展
+npx @zentao-workbench/cli install vscode
 ```
 
-常用参数: `--approve <授权码>` 确认 Orca 首次安装权限, `--version v0.1.1` 指定版本, `--from <本地包>` 离线安装, `--base-url <镜像地址>` 指定镜像源, `--dry-run` 预览步骤.
+常用参数: `--approve <授权码>` 确认 Orca 首次安装权限, `--editor cursor` 指定编辑器, `--version v0.1.3` 指定版本, `--from <本地包>` 离线安装, `--base-url <镜像地址>` 指定镜像源, `--dry-run` 预览步骤.
 
 详细配置与客户端能力差异见 [VS Code 扩展指南](docs/guides/vscode-extension.md) 与 [桌面 Agent 插件说明](apps/desktop/README.md).
 

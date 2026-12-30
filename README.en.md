@@ -6,9 +6,10 @@
 
 <p align="center">
   <a href="https://github.com/kairyou/zentao-workbench/actions/workflows/ci.yml"><img src="https://github.com/kairyou/zentao-workbench/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=kairyou.zentao-workbench"><img src="https://img.shields.io/visual-studio-marketplace/v/kairyou.zentao-workbench?label=VS%20Code%20Marketplace" alt="VS Code Marketplace"></a>
   <a href="https://github.com/kairyou/zentao-workbench/releases"><img src="https://img.shields.io/github/v/release/kairyou/zentao-workbench" alt="GitHub Release"></a>
+  <a href="https://www.npmjs.com/package/@zentao-workbench/cli"><img src="https://img.shields.io/npm/v/@zentao-workbench/cli?label=%40zentao-workbench%2Fcli" alt="npm @zentao-workbench/cli"></a>
   <a href="https://www.npmjs.com/package/@zentao-workbench/client"><img src="https://img.shields.io/npm/v/@zentao-workbench/client?label=%40zentao-workbench%2Fclient" alt="npm @zentao-workbench/client"></a>
-  <a href="https://www.npmjs.com/package/@zentao-workbench/reminder-core"><img src="https://img.shields.io/npm/v/@zentao-workbench/reminder-core?label=%40zentao-workbench%2Freminder-core" alt="npm @zentao-workbench/reminder-core"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
@@ -43,22 +44,29 @@ Modern ZenTao PMS workbench for **VS Code** (plus Cursor / Windsurf / Open VSX I
 
 ## Installation
 
-### One-Command Install (Recommended, No Repo Clone or GitHub Download Needed)
+### Extension Marketplace (VS Code / Cursor / Windsurf)
+
+Search **`ZenTao Workbench`** (`kairyou.zentao-workbench`) directly in the Extensions view:
+
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kairyou.zentao-workbench)
+- [Open VSX Registry](https://open-vsx.org/extension/kairyou/zentao-workbench) (Cursor / Windsurf / VSCodium)
+
+### One-Command Install (Desktop Coding Agents & CLI)
 
 Requires **Node.js >= 20**. `@zentao-workbench/cli` bundles all 5 prebuilt plugin packages (~5 MB total) directly in npm (works seamlessly via npm mirrors too):
 
 ```bash
-# VS Code (also supports --editor cursor / windsurf)
-npx @zentao-workbench/cli install vscode
-
 # Desktop AI Coding Agents
 npx @zentao-workbench/cli install orca
 npx @zentao-workbench/cli install paseo
 npx @zentao-workbench/cli install dsh --profile desktop
 npx @zentao-workbench/cli install opencode
+
+# Install VS Code / Cursor / Windsurf extension via CLI
+npx @zentao-workbench/cli install vscode
 ```
 
-Useful flags: `--approve <code>` to confirm Orca permissions on first install, `--version v0.1.1` to pin a version, `--from <local-file>` for offline install, `--base-url <mirror>` for custom mirrors, `--dry-run` to preview.
+Useful flags: `--approve <code>` to confirm Orca permissions on first install, `--editor cursor` to choose editor CLI, `--version v0.1.3` to pin a version, `--from <local-file>` for offline install, `--base-url <mirror>` for custom mirrors, `--dry-run` to preview.
 
 See [VS Code Extension Guide](docs/guides/vscode-extension.md) and [Desktop Plugins Guide](apps/desktop/README.md) for client details and capability matrix.
 
