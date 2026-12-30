@@ -22,7 +22,7 @@ Modern ZenTao PMS workbench for **VS Code** (plus Cursor / Windsurf / Open VSX I
   <img src="docs/screenshots/workbench-detail.png" alt="Work-item detail: metadata, linked story, work-hour progress, history, and lifecycle actions" width="420">
 </p>
 
-<p align="center"><em>Workbench sidebar &amp; detail view (rendered from the current UI with synthetic data): tasks, bugs, stories, work hours, due reminders, inline replies, and Agent handoff.</em></p>
+<p align="center"><em>Workbench list and detail view (demo data).</em></p>
 
 <details>
 <summary>View AI Commit Message gateway &amp; prompt settings</summary>

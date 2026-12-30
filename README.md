@@ -22,7 +22,7 @@
   <img src="docs/screenshots/workbench-detail.png" alt="工作项详情: 元数据, 关联需求, 工时概览, 评论历史与状态操作" width="420">
 </p>
 
-<p align="center"><em>工作台侧栏与详情页 (由当前生产前端搭配虚构数据渲染): 任务 / Bug / 需求浏览, 工时进度, 到期提醒, 图文回复与 Agent 交接.</em></p>
+<p align="center"><em>工作台列表与详情页预览 (示例数据).</em></p>
 
 <details>
 <summary>查看 AI 提交信息网关与提示词配置界面</summary>
