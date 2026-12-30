@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      # npm Trusted Publishing (OIDC) requires a recent npm CLI.
+      - run: npm install -g npm@latest
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Build npm packages
+        run: |
+          pnpm --filter @zentao-workbench/client build
+          pnpm --filter @zentao-workbench/reminder-core build
+
+      - name: Publish npm packages (OIDC Trusted Publishing)
+        run: |
+          for pkg in packages/zentao-client packages/reminder-core; do
+            name="$(node -p "require('./$pkg/package.json').name")"
+            version="$(node -p "require('./$pkg/package.json').version")"
+            if npm view "${name}@${version}" version >/dev/null 2>&1; then
+              echo "Skip ${name}@${version} (already published)"
+            else
+              pnpm --dir "$pkg" publish --no-git-checks
+            fi
+          done
+
+      - name: Package VS Code extension and desktop plugin
+        run: |
+          pnpm package:vscode
+          pnpm --filter @zentao-workbench/desktop release
+
+      - name: Publish VS Code Marketplace
+        if: ${{ env.VSCE_PAT != '' }}
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: pnpm --filter zentao-workbench exec vsce publish --packagePath dist/zentao-workbench.vsix
+
+      - name: Publish Open VSX
+        if: ${{ env.OVSX_PAT != '' }}
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx ovsx publish apps/vscode/dist/zentao-workbench.vsix
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            apps/vscode/dist/zentao-workbench.vsix
+            apps/desktop/dist/release/zentao-workbench-orca.tar.gz

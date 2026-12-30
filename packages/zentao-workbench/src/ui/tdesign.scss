@@ -1,0 +1,380 @@
+// Workbench surface, border, and semantic status tokens + TDesign theme bridge.
+// applyTheme() adds theme-dark or theme-light to body, matching the shared
+// desktop workbench container so every host resolves the same token contract.
+:is(body, .desktop-workbench).theme-dark,
+:is(body, .desktop-workbench).theme-light {
+  // Workbench surface & border hierarchy
+  --wb-surface-base: var(--vscode-sideBar-background);
+  --wb-surface-popover: var(--vscode-editorWidget-background, var(--wb-surface-elevated));
+  --wb-surface-input: var(--vscode-input-background, var(--wb-surface-elevated));
+
+  // Semantic soft fills & borders derived from active theme colors
+  --wb-danger-soft: color-mix(in srgb, var(--wb-danger) 14%, transparent);
+  --wb-danger-border: color-mix(in srgb, var(--wb-danger) 38%, transparent);
+  --wb-warning-soft: color-mix(in srgb, var(--wb-warning) 15%, transparent);
+  --wb-warning-border: color-mix(in srgb, var(--wb-warning) 40%, transparent);
+  --wb-success-soft: color-mix(in srgb, var(--wb-success) 14%, transparent);
+  --wb-success-border: color-mix(in srgb, var(--wb-success) 38%, transparent);
+  --wb-info-soft: color-mix(in srgb, var(--wb-info) 14%, transparent);
+  --wb-info-border: color-mix(in srgb, var(--wb-info) 38%, transparent);
+  --wb-accent-soft: color-mix(in srgb, var(--td-brand-color) 16%, transparent);
+
+  // Motion & monospace helpers
+  --wb-transition-fast: 120ms ease;
+  --wb-font-mono: var(
+    --vscode-editor-font-family,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace
+  );
+
+  // Brand
+  --td-brand-color: var(--vscode-button-background, #0e639c);
+  --td-brand-color-hover: var(--vscode-button-hoverBackground, #1177bb);
+  --td-brand-color-active: var(--vscode-button-background, #0e639c);
+  --td-brand-color-disabled: var(--vscode-button-secondaryBackground, var(--wb-surface-subtle));
+  --td-brand-color-light: var(--wb-accent-soft);
+  --td-brand-color-light-hover: color-mix(in srgb, var(--td-brand-color) 24%, transparent);
+  --td-brand-color-light-active: color-mix(in srgb, var(--td-brand-color) 30%, transparent);
+  --td-brand-color-focus: color-mix(in srgb, var(--vscode-focusBorder, var(--td-brand-color)) 24%, transparent);
+
+  // Semantic status tokens for TDesign Tag, Alert, Message, and Form validation
+  --td-error-color: var(--wb-danger);
+  --td-error-color-hover: color-mix(in srgb, var(--wb-danger) 85%, var(--vscode-foreground));
+  --td-error-color-active: color-mix(in srgb, var(--wb-danger) 75%, var(--vscode-foreground));
+  --td-error-color-light: var(--wb-danger-soft);
+  --td-error-color-light-hover: color-mix(in srgb, var(--wb-danger) 22%, transparent);
+  --td-error-color-focus: color-mix(in srgb, var(--wb-danger) 24%, transparent);
+  --td-error-color-1: var(--wb-danger-soft);
+  --td-error-color-2: var(--wb-danger-border);
+
+  --td-warning-color: var(--wb-warning);
+  --td-warning-color-hover: color-mix(in srgb, var(--wb-warning) 85%, var(--vscode-foreground));
+  --td-warning-color-active: color-mix(in srgb, var(--wb-warning) 75%, var(--vscode-foreground));
+  --td-warning-color-light: var(--wb-warning-soft);
+  --td-warning-color-light-hover: color-mix(in srgb, var(--wb-warning) 22%, transparent);
+  --td-warning-color-focus: color-mix(in srgb, var(--wb-warning) 24%, transparent);
+  --td-warning-color-1: var(--wb-warning-soft);
+  --td-warning-color-2: var(--wb-warning-border);
+
+  --td-success-color: var(--wb-success);
+  --td-success-color-hover: color-mix(in srgb, var(--wb-success) 85%, var(--vscode-foreground));
+  --td-success-color-active: color-mix(in srgb, var(--wb-success) 75%, var(--vscode-foreground));
+  --td-success-color-light: var(--wb-success-soft);
+  --td-success-color-light-hover: color-mix(in srgb, var(--wb-success) 22%, transparent);
+  --td-success-color-focus: color-mix(in srgb, var(--wb-success) 24%, transparent);
+  --td-success-color-1: var(--wb-success-soft);
+  --td-success-color-2: var(--wb-success-border);
+
+  // Text
+  --td-text-color-primary: var(--vscode-foreground);
+  --td-text-color-secondary: var(--vscode-descriptionForeground);
+  --td-text-color-placeholder: var(--vscode-input-placeholderForeground);
+  --td-text-color-disabled: var(--vscode-disabledForeground);
+  --td-text-color-anti: var(--vscode-button-foreground, #ffffff);
+  --td-text-color-brand: var(--wb-info);
+  --td-text-color-link: var(--vscode-textLink-foreground, var(--wb-info));
+
+  // Surfaces
+  --td-bg-color-page: var(--wb-surface-base);
+  --td-bg-color-container: var(--wb-surface-popover);
+  --td-bg-color-container-hover: var(--wb-surface-hover);
+  --td-bg-color-container-active: var(--vscode-list-activeSelectionBackground, var(--wb-surface-hover));
+  --td-bg-color-container-select: var(--wb-surface-elevated);
+  --td-bg-color-secondarycontainer: var(--wb-surface-subtle);
+  --td-bg-color-secondarycontainer-hover: var(--wb-surface-hover);
+  --td-bg-color-secondarycontainer-active: var(--vscode-list-activeSelectionBackground, var(--wb-surface-hover));
+  --td-bg-color-component: var(--wb-surface-input);
+  --td-bg-color-component-hover: var(--wb-surface-hover);
+  --td-bg-color-component-active: var(--vscode-list-activeSelectionBackground, var(--wb-surface-hover));
+  --td-bg-color-component-disabled: var(--wb-surface-subtle);
+  --td-bg-color-secondarycomponent: var(--wb-surface-subtle);
+  --td-bg-color-secondarycomponent-hover: var(--wb-surface-hover);
+  --td-bg-color-secondarycomponent-active: var(--vscode-list-activeSelectionBackground, var(--wb-surface-hover));
+  --td-bg-color-specialcomponent: var(--wb-surface-input);
+
+  // Borders and typography
+  --td-component-border: var(--wb-border-default);
+  --td-component-stroke: var(--vscode-input-border, var(--wb-border-default));
+  --td-border-level-1-color: var(--wb-border-subtle);
+  --td-border-level-2-color: var(--vscode-dropdown-border, var(--wb-border-default));
+  --td-font-family: var(--vscode-font-family);
+  --td-font-size-base: var(--vscode-font-size, 13px);
+  --td-font-size-body-medium: var(--vscode-font-size, 13px);
+  --td-font-size-body-small: calc(var(--vscode-font-size, 13px) - 1px);
+  --td-font-size-body-large: calc(var(--vscode-font-size, 13px) + 1px);
+  --td-font-size-title-small: calc(var(--vscode-font-size, 13px) + 1px);
+  --td-font-size-title-medium: calc(var(--vscode-font-size, 13px) + 3px);
+  --td-font-size-title-large: calc(var(--vscode-font-size, 13px) + 5px);
+  --td-font-body-small: 400 var(--td-font-size-body-small)/1.5 var(--td-font-family);
+  --td-font-body-medium: 400 var(--td-font-size-body-medium)/1.5 var(--td-font-family);
+  --td-font-body-large: 400 var(--td-font-size-body-large)/1.5 var(--td-font-family);
+  --td-font-title-small: 600 var(--td-font-size-title-small)/1.5 var(--td-font-family);
+  --td-font-title-medium: 600 var(--td-font-size-title-medium)/1.5 var(--td-font-family);
+  --td-font-title-large: 600 var(--td-font-size-title-large)/1.5 var(--td-font-family);
+
+  // One compact density and shape system for fields, buttons, menus and overlays.
+  --td-comp-size-xs: 24px;
+  --td-comp-size-s: 26px;
+  --td-comp-size-m: 28px;
+  --td-comp-size-l: 32px;
+  --td-comp-size-xl: 36px;
+  --td-comp-paddingLR-xs: 4px;
+  --td-comp-paddingLR-s: 8px;
+  --td-comp-paddingLR-m: 10px;
+  --td-comp-paddingLR-l: 12px;
+  --td-comp-paddingLR-xl: 16px;
+  --td-comp-paddingLR-xxl: 20px;
+  --td-comp-paddingTB-xs: 4px;
+  --td-comp-paddingTB-s: 6px;
+  --td-comp-paddingTB-m: 8px;
+  --td-comp-paddingTB-l: 12px;
+  --td-comp-paddingTB-xl: 16px;
+  --td-comp-paddingTB-xxl: 20px;
+  --td-radius-small: 4px;
+  --td-radius-default: 6px;
+  --td-radius-medium: 8px;
+  --td-radius-large: 10px;
+  --td-shadow-1: 0 2px 8px rgb(0 0 0 / 20%);
+  --td-shadow-2: 0 8px 24px rgb(0 0 0 / 28%);
+  --td-shadow-3: 0 16px 48px rgb(0 0 0 / 38%);
+
+  // Thin, theme-adaptive scrollbar defaults
+  scrollbar-color: var(
+      --vscode-scrollbarSlider-background,
+      color-mix(in srgb, var(--vscode-foreground) 20%, transparent)
+    )
+    transparent;
+  scrollbar-width: thin;
+}
+
+:is(body, .desktop-workbench).theme-dark {
+  --wb-surface-subtle: color-mix(in srgb, var(--vscode-foreground) 5%, var(--wb-surface-base));
+  --wb-surface-elevated: color-mix(in srgb, var(--vscode-foreground) 7%, var(--wb-surface-base));
+  --wb-surface-hover: var(
+    --vscode-list-hoverBackground,
+    color-mix(in srgb, var(--vscode-foreground) 10%, var(--wb-surface-base))
+  );
+  --wb-border-subtle: color-mix(in srgb, var(--vscode-foreground) 11%, var(--wb-surface-base));
+  --wb-border-default: color-mix(in srgb, var(--vscode-foreground) 16%, var(--wb-surface-base));
+  --wb-border-strong: color-mix(in srgb, var(--vscode-foreground) 28%, var(--wb-surface-base));
+
+  --wb-danger: var(--vscode-errorForeground, #f87171);
+  --wb-warning: var(--vscode-editorWarning-foreground, #fbbf24);
+  --wb-success: var(--workbench-success, #4ade80);
+  --wb-info: var(--vscode-textLink-foreground, #60a5fa);
+
+  --td-gray-color-1: color-mix(in srgb, var(--vscode-foreground) 5%, var(--wb-surface-base));
+  --td-gray-color-2: color-mix(in srgb, var(--vscode-foreground) 8%, var(--wb-surface-base));
+  --td-gray-color-3: color-mix(in srgb, var(--vscode-foreground) 12%, var(--wb-surface-base));
+  --td-gray-color-4: color-mix(in srgb, var(--vscode-foreground) 16%, var(--wb-surface-base));
+  --td-gray-color-5: color-mix(in srgb, var(--vscode-foreground) 22%, var(--wb-surface-base));
+}
+
+:is(body, .desktop-workbench).theme-light {
+  --wb-surface-subtle: color-mix(in srgb, var(--vscode-foreground) 4%, var(--wb-surface-base));
+  --wb-surface-elevated: var(--vscode-editor-background, #ffffff);
+  --wb-surface-hover: var(
+    --vscode-list-hoverBackground,
+    color-mix(in srgb, var(--vscode-foreground) 6%, var(--wb-surface-base))
+  );
+  --wb-border-subtle: color-mix(in srgb, var(--vscode-foreground) 10%, var(--wb-surface-base));
+  --wb-border-default: color-mix(in srgb, var(--vscode-foreground) 16%, var(--wb-surface-base));
+  --wb-border-strong: color-mix(in srgb, var(--vscode-foreground) 26%, var(--wb-surface-base));
+
+  --wb-danger: var(--vscode-errorForeground, #dc2626);
+  --wb-warning: var(--vscode-editorWarning-foreground, #b45309);
+  --wb-success: var(--workbench-success, #15803d);
+  --wb-info: var(--vscode-textLink-foreground, #2563eb);
+
+  --td-gray-color-1: color-mix(in srgb, var(--vscode-foreground) 4%, var(--wb-surface-base));
+  --td-gray-color-2: color-mix(in srgb, var(--vscode-foreground) 7%, var(--wb-surface-base));
+  --td-gray-color-3: color-mix(in srgb, var(--vscode-foreground) 11%, var(--wb-surface-base));
+  --td-gray-color-4: color-mix(in srgb, var(--vscode-foreground) 16%, var(--wb-surface-base));
+  --td-gray-color-5: color-mix(in srgb, var(--vscode-foreground) 22%, var(--wb-surface-base));
+
+  --td-shadow-1: 0 2px 8px rgb(0 0 0 / 10%);
+  --td-shadow-2: 0 8px 24px rgb(0 0 0 / 16%);
+  --td-shadow-3: 0 16px 48px rgb(0 0 0 / 20%);
+}
+
+// Keep TDesign button icons and CJK text optically centered across all sizes.
+.t-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  .t-button__text {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.2;
+  }
+
+  .t-icon {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  svg + .t-button__text:not(:empty),
+  .t-loading + .t-button__text:not(:empty) {
+    margin-left: 5px;
+    line-height: 1;
+    transform: translateY(-0.5px);
+  }
+}
+
+// Keep TDesign Tag pills crisp and readable on both dark and light host themes.
+.t-tag {
+  font-weight: 500;
+  border-radius: var(--td-radius-small);
+
+  &.t-tag--default.t-tag--light {
+    color: var(--vscode-foreground);
+    background-color: var(--wb-surface-subtle);
+    border-color: var(--wb-border-subtle);
+  }
+
+  &.t-tag--danger.t-tag--dark {
+    color: var(--wb-danger);
+    background-color: var(--wb-danger-soft);
+    border-color: var(--wb-danger-border);
+  }
+
+  &.t-tag--warning.t-tag--dark {
+    color: var(--wb-warning);
+    background-color: var(--wb-warning-soft);
+    border-color: var(--wb-warning-border);
+  }
+
+  &.t-tag--success.t-tag--dark {
+    color: var(--wb-success);
+    background-color: var(--wb-success-soft);
+    border-color: var(--wb-success-border);
+  }
+}
+
+// Subtle WebKit scrollbar for Electron / VS Code Webview / Shadow DOM containers.
+:is(body, .desktop-workbench) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+    background-color: var(
+      --vscode-scrollbarSlider-background,
+      color-mix(in srgb, var(--vscode-foreground) 20%, transparent)
+    );
+
+    &:hover {
+      background-color: var(
+        --vscode-scrollbarSlider-hoverBackground,
+        color-mix(in srgb, var(--vscode-foreground) 34%, transparent)
+      );
+    }
+
+    &:active {
+      background-color: var(
+        --vscode-scrollbarSlider-activeBackground,
+        color-mix(in srgb, var(--vscode-foreground) 46%, transparent)
+      );
+    }
+  }
+}
+
+// Popup content owns the surface; its positioning wrapper includes the trigger gap.
+.t-popup__content {
+  color: var(--vscode-editorWidget-foreground, var(--vscode-foreground));
+  background-color: var(--vscode-editorWidget-background, var(--vscode-sideBar-background));
+  border-color: var(--vscode-editorWidget-border, var(--vscode-panel-border));
+}
+
+.t-select-option:hover,
+.t-select-option--hover,
+.t-select-option.t-is-hover {
+  color: var(--vscode-list-hoverForeground, var(--vscode-foreground));
+  background-color: var(--vscode-list-hoverBackground, var(--vscode-editorWidget-background));
+}
+
+.t-select-option--selected,
+.t-select-option.t-is-selected {
+  color: var(--vscode-list-activeSelectionForeground, var(--vscode-foreground));
+  background-color: var(
+    --vscode-list-activeSelectionBackground,
+    var(--vscode-list-hoverBackground, var(--vscode-editorWidget-background))
+  );
+}
+
+// Shared dialog chrome for workbench and settings dialogs. Image viewers own their layout.
+.t-dialog:not(.desktop-image-card) {
+  display: flex !important;
+  flex-direction: column;
+  padding: 0;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow: hidden;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border: 1px solid color-mix(in srgb, var(--vscode-foreground) 20%, var(--vscode-editor-background));
+  border-radius: var(--td-radius-large);
+  box-shadow: var(--td-shadow-3);
+
+  .t-dialog__header {
+    flex: none;
+    min-height: 44px;
+    padding: 11px 44px 11px 16px;
+    border-bottom: 1px solid var(--wb-border-subtle);
+    font: var(--td-font-title-small);
+  }
+
+  .t-dialog__close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    border-radius: 6px;
+    color: var(--vscode-descriptionForeground);
+    &:hover { color: var(--vscode-foreground); background: var(--vscode-list-hoverBackground); }
+  }
+
+  .t-dialog__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 16px 16px;
+    overflow: auto;
+    color: var(--vscode-foreground);
+    line-height: 1.5;
+    > p:first-child { margin-top: 0; }
+    > p:last-child { margin-bottom: 0; }
+  }
+
+  .t-dialog__footer {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 16px 12px;
+    border-top: 1px solid var(--wb-border-subtle);
+    background: var(--wb-surface-subtle);
+    .t-button { margin: 0; }
+  }
+}
+
+.t-dialog__mask { background: rgb(0 0 0 / 56%); }
+.theme-light .t-dialog__mask { background: rgb(0 0 0 / 36%); }

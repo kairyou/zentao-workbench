@@ -1,0 +1,51 @@
+.commit-settings { max-width: 820px; width: 100%; margin: 0 auto; padding: 20px clamp(14px, 3vw, 28px); color: var(--vscode-foreground); font-family: var(--vscode-font-family); }
+.toolkit-settings .commit-settings { max-width: none; margin: 0; padding: 16px 0 0; }
+.toolkit-settings .commit-settings + .handoff-settings { margin-top: 0; }
+.toolkit-settings .commit-settings + .handoff-settings .form-actions { justify-content: flex-start; }
+.commit-settings header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
+.commit-settings .settings-brand { color: var(--vscode-descriptionForeground); font-size: 12px; }
+.commit-settings h1 { font-size: 18px; font-weight: 600; margin: 4px 0 0; letter-spacing: 0; }
+.commit-settings h2 { font-size: 14px; font-weight: 600; margin: 0 0 14px; }
+.commit-settings > section {
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  border: 1px solid var(--wb-border-subtle, var(--vscode-panel-border, #7775));
+  border-radius: 10px;
+  background: var(--wb-surface-elevated, var(--vscode-editorWidget-background, transparent));
+}
+.commit-settings .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.commit-settings .settings-grid > label, .commit-settings .settings-grid > div > label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 12.5px; }
+.commit-settings .full { grid-column: 1 / -1; }
+.commit-settings .model-row, .commit-settings .settings-actions, .commit-settings .prompt-heading { display: flex; align-items: center; gap: 10px; }
+.commit-settings .model-row { display: flex; align-items: flex-end; gap: 8px; }
+.commit-settings .model-row .model-field { flex: 1; min-width: 0; }
+.commit-settings .t-auto-complete { width: 100%; }
+.commit-model-popup .t-select-option { height: auto; min-height: 36px; padding: 8px 12px; line-height: 20px; white-space: normal; }
+.commit-model-popup .model-option { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.commit-model-popup .model-option small { color: var(--vscode-descriptionForeground); font-size: 12px; line-height: 18px; }
+.commit-settings .prompt-mode { display: flex; align-items: center; gap: 8px; }
+.commit-settings .diagnostics-toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.commit-settings .settings-actions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--wb-border-subtle, var(--vscode-panel-border));
+  flex-wrap: wrap;
+}
+.commit-settings .prompt-heading { justify-content: space-between; margin-bottom: 12px; }
+.commit-settings .prompt-heading h2 { margin: 0; }
+.commit-settings p { font-size: 12px; line-height: 1.65; color: var(--vscode-descriptionForeground); }
+@media (max-width: 600px) { .commit-settings { padding: 16px 12px; } .commit-settings > section { padding: 14px; } .commit-settings .settings-grid { grid-template-columns: minmax(0, 1fr); } .commit-settings header { flex-wrap: wrap; } }
+
+.commit-settings .prompt-editor { padding: 14px 0; }
+.commit-settings .prompt-editor + .prompt-editor { margin-top: 14px; border-top: 1px solid var(--wb-border-subtle, var(--vscode-panel-border, #7775)); }
+.commit-settings .prompt-editor h3 { margin: 0 0 10px; font-size: 13.5px; }
+.commit-source-field {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+
+  legend { margin-bottom: 8px; font-size: 13px; }
+}
+
+.commit-settings .commit-cli-fields { margin-bottom: 16px; }

@@ -1,0 +1,462 @@
+{
+  "name": "zentao-workbench",
+  "displayName": "ZenTao Workbench",
+  "icon": "media/dev-toolkit.png",
+  "description": "ZenTao PMS workbench for tasks, bugs, stories, reminders, agent handoff, and AI commit messages.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "publisher": "kairyou",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kairyou/zentao-workbench.git"
+  },
+  "homepage": "https://github.com/kairyou/zentao-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/kairyou/zentao-workbench/issues"
+  },
+  "keywords": [
+    "zentao",
+    "禅道",
+    "workbench",
+    "issue-tracker",
+    "commit-message",
+    "ai"
+  ],
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.cjs",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "zentao",
+          "title": "ZenTao",
+          "icon": "dist/zentao.svg"
+        }
+      ]
+    },
+    "views": {
+      "zentao": [
+        {
+          "type": "webview",
+          "id": "zentao.workbench",
+          "name": "ZenTao",
+          "when": "config.devToolkit.features.zentao"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "zentao.openById",
+        "title": "禅道: 按 ID 打开工作项",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "devToolkit.captureNextModelRequest",
+        "title": "Dev Toolkit: Capture Next Model API Request"
+      },
+      {
+        "command": "devToolkit.showModelApiLog",
+        "title": "Dev Toolkit: Show Model API Output"
+      },
+      {
+        "command": "zentao.showZenTaoApiLog",
+        "title": "Dev Toolkit: Show ZenTao API Output"
+      },
+      {
+        "command": "devToolkit.commitMessage.generate",
+        "title": "Dev Toolkit - Generate Commit Message",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "devToolkit.commitMessage.stop",
+        "title": "Dev Toolkit - Stop Generating Commit Message",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "devToolkit.commitMessage.configure",
+        "title": "Dev Toolkit: Configure Commit Generation",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "devToolkit.commitMessage.setApiKey",
+        "title": "Dev Toolkit: Set Commit Message API Key"
+      },
+      {
+        "command": "devToolkit.commitMessage.clearApiKey",
+        "title": "Dev Toolkit: Clear Commit Message API Key"
+      },
+      {
+        "command": "devToolkit.commitMessage.editPrompt",
+        "title": "Dev Toolkit: Edit Commit Message Prompt"
+      },
+      {
+        "command": "devToolkit.commitMessage.resetPrompt",
+        "title": "Dev Toolkit: Reset Commit Message Prompt"
+      },
+      {
+        "command": "devToolkit.commitMessage.resetWorkItemPicker",
+        "title": "Dev Toolkit: 恢复提交关联询问"
+      },
+      {
+        "command": "zentao.refresh",
+        "title": "ZenTao: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "zentao.configure",
+        "title": "ZenTao: Configure",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "zentao.signOut",
+        "title": "ZenTao: Sign Out",
+        "icon": "$(sign-out)"
+      },
+      {
+        "command": "zentao.copyLink",
+        "title": "ZenTao: Copy Selected Link",
+        "icon": "$(link)"
+      },
+      {
+        "command": "zentao.copySummary",
+        "title": "ZenTao: Copy Selected Markdown Summary",
+        "icon": "$(markdown)"
+      },
+      {
+        "command": "zentao.copyForAgent",
+        "title": "ZenTao: Copy Selected Item for Agent",
+        "icon": "$(copilot)"
+      },
+      {
+        "command": "devToolkit.settings",
+        "title": "Dev Toolkit Settings",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "devToolkit.checkForUpdates",
+        "title": "Dev Toolkit: Check for Updates"
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "devToolkit.commitMessage.generate",
+          "when": "scmProvider == git && isWorkspaceTrusted && !devToolkit.commitMessage.remoteRepository && config.devToolkit.features.commitMessage && scmProviderRootUri not in devToolkit.commitMessage.runningRepositories",
+          "group": "navigation@1"
+        },
+        {
+          "command": "devToolkit.commitMessage.stop",
+          "when": "scmProvider == git && isWorkspaceTrusted && !devToolkit.commitMessage.remoteRepository && config.devToolkit.features.commitMessage && scmProviderRootUri in devToolkit.commitMessage.runningRepositories",
+          "group": "navigation@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "zentao.refresh",
+          "when": "view == zentao.workbench && zentao.hasConnection",
+          "group": "navigation@1",
+          "icon": "$(refresh)"
+        },
+        {
+          "command": "devToolkit.settings",
+          "when": "view == zentao.workbench",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "zentao.openById",
+          "when": "config.devToolkit.features.zentao"
+        },
+        {
+          "command": "devToolkit.captureNextModelRequest",
+          "when": "false"
+        },
+        {
+          "command": "devToolkit.commitMessage.stop",
+          "when": "config.devToolkit.features.commitMessage"
+        },
+        {
+          "command": "devToolkit.commitMessage.generate",
+          "when": "config.devToolkit.features.commitMessage"
+        },
+        {
+          "command": "devToolkit.commitMessage.configure",
+          "when": "config.devToolkit.features.commitMessage"
+        },
+        {
+          "command": "devToolkit.commitMessage.setApiKey",
+          "when": "config.devToolkit.features.commitMessage"
+        },
+        {
+          "command": "devToolkit.commitMessage.clearApiKey",
+          "when": "config.devToolkit.features.commitMessage"
+        },
+        {
+          "command": "devToolkit.commitMessage.resetWorkItemPicker",
+          "when": "config.devToolkit.features.commitMessage"
+        },
+        {
+          "command": "devToolkit.commitMessage.editPrompt",
+          "when": "config.devToolkit.features.commitMessage"
+        },
+        {
+          "command": "devToolkit.commitMessage.resetPrompt",
+          "when": "config.devToolkit.features.commitMessage"
+        },
+        {
+          "command": "zentao.refresh",
+          "when": "config.devToolkit.features.zentao"
+        },
+        {
+          "command": "zentao.configure",
+          "when": "config.devToolkit.features.zentao"
+        },
+        {
+          "command": "zentao.signOut",
+          "when": "config.devToolkit.features.zentao"
+        },
+        {
+          "command": "zentao.copyLink",
+          "when": "zentao.hasSelection && config.devToolkit.features.zentao"
+        },
+        {
+          "command": "zentao.copySummary",
+          "when": "zentao.hasSelection && config.devToolkit.features.zentao"
+        },
+        {
+          "command": "zentao.copyForAgent",
+          "when": "zentao.hasSelection && config.devToolkit.features.zentao"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Dev Toolkit",
+      "properties": {
+        "devToolkit.features.zentao": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "启用 ZenTao 工作台与提醒. 关闭后隐藏入口并停止后台轮询, 保留已保存的连接配置."
+        },
+        "devToolkit.features.commitMessage": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "启用 Commit Message 生成. 关闭后隐藏 SCM 入口并取消当前生成请求, 保留网关配置, Key 和 prompt."
+        },
+        "devToolkit.commitMessage.source": {
+          "type": "string",
+          "default": "api",
+          "scope": "application",
+          "enum": [
+            "api",
+            "cli"
+          ],
+          "enumDescriptions": [
+            "模型 API",
+            "Agent CLI"
+          ],
+          "description": "提交生成来源. 默认继续使用已配置的模型 API; Agent CLI 使用扩展宿主所在环境中已登录的工具."
+        },
+        "devToolkit.commitMessage.agent": {
+          "type": "string",
+          "default": "codex",
+          "scope": "application",
+          "description": "在 AI 配置页选择已支持的 Agent CLI, 可自动检测可用工具和模型."
+        },
+        "devToolkit.commitMessage.agentModel": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Agent CLI 的模型名称. 留空使用 CLI 默认模型, 与模型 API 配置分别保存."
+        },
+        "devToolkit.commitMessage.baseUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "高级手动配置. 推荐点击侧栏或 SCM 标题栏的 Dev Toolkit 齿轮, 在配置页统一编辑并验证. OpenAI 协议通常以 /v1 结尾; Anthropic 可填写根地址或 /v1. 暂存 diff 将发送到此网关."
+        },
+        "devToolkit.commitMessage.model": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "高级手动配置. 推荐在 Dev Toolkit 网关配置页获取并搜索模型; 此处仅支持手动填写模型 ID."
+        },
+        "devToolkit.commitMessage.modelField": {
+          "type": "string",
+          "default": "id",
+          "scope": "application",
+          "description": "模型列表取值字段, 默认 id, 通常无需修改. 自定义网关可填写其要求的字段名. 手动输入的模型值直接用于请求."
+        },
+        "devToolkit.commitMessage.protocol": {
+          "type": "string",
+          "default": "chat-completions",
+          "scope": "application",
+          "enum": [
+            "chat-completions",
+            "responses",
+            "anthropic"
+          ],
+          "enumDescriptions": [
+            "OpenAI - Chat Completions",
+            "OpenAI - Responses",
+            "Anthropic - Messages"
+          ],
+          "description": "高级手动配置. 推荐在 Dev Toolkit 网关配置页选择协议并验证. 不自动切换或重试其他协议."
+        },
+        "devToolkit.commitMessage.maxInputKB": {
+          "type": "integer",
+          "default": 180,
+          "minimum": 16,
+          "maximum": 8192,
+          "scope": "application",
+          "description": "发给模型的暂存改动上限 (KB). 超过时先把最大的文件精简为增删统计, 仍超过则不生成. 默认 180 KB 约 4.5 万到 6 万 token, 上下文大的模型可以调大."
+        },
+        "devToolkit.commitMessage.prompt": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "editPresentation": "multilineText",
+          "description": "高级手动配置, 支持多行. 推荐在 Dev Toolkit 网关配置页编辑或恢复默认. 留空使用基于 at-commit 的默认中文规则."
+        },
+        "devToolkit.commitMessage.workItemPrompt": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "editPresentation": "multilineText",
+          "description": "提交关联了任务或 Bug 时 (从详情生成, 输入框或分支名中的 ID, 或在选择列表中选中) 追加到通用规则. 留空使用内置关联规则. 自定义规则可省略关联 ID 或指定其他格式, 插件不自动插入标识."
+        },
+        "devToolkit.commitMessage.askWorkItem": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "源代码管理生成提交时, 输入框和分支名都没有 task#/bug# 就先让你选择关联的任务或 Bug."
+        },
+        "devToolkit.commitMessage.offerResolveBug": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "在 VSCode 中提交后, 标题只关联一个指派给你且未解决的 bug# 时, 提示打开它的解决表单. 不会自动标记解决."
+        },
+        "devToolkit.handoff.includeComments": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "导出详情时包含评论, 备注及其图片. 不影响详情显示, 离线缓存或复制给 Agent."
+        },
+        "devToolkit.handoff.agentTemplate": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "editPresentation": "multilineText",
+          "description": "仅用于复制给 Agent 的高级模板, 不影响 Markdown 导出. 支持 {{reference}}, {{title}}, {{url}}, {{workspace}}. 留空使用不依赖特定 skill 的内置模板, 工作项内容自动附加."
+        },
+        "devToolkit.diagnostics.modelApiDetails": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "记录模型调用详情到 Output. 包含实际提示词和脱敏响应, 暂存输入只记录长度, 不记录凭据. 配置页也可直接切换."
+        },
+        "devToolkit.network.verifyCertificates": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "验证 HTTPS 证书. 默认关闭, 适用于自托管环境的自签名证书. 统一作用于本插件的禅道和模型网关请求; HTTP 不受影响."
+        },
+        "devToolkit.sync.listRefreshMinutes": {
+          "type": "number",
+          "default": 5,
+          "enum": [
+            0,
+            2,
+            5,
+            10,
+            15
+          ],
+          "enumDescriptions": [
+            "关闭定时刷新",
+            "每 2 分钟",
+            "每 5 分钟",
+            "每 10 分钟",
+            "每 15 分钟"
+          ],
+          "scope": "application",
+          "description": "列表自动刷新间隔(分钟). 仅面板可见时刷新. 0 关闭定时刷新, 打开面板仍检查更新. 提醒每 15 分钟独立检查."
+        },
+        "devToolkit.reminders.newAssignments": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "新分配给我的任务或 Bug 通知. 每 5 分钟后台检查, 首次连接只建立基线, 多条合并提醒. 关闭后停止这项后台检查."
+        },
+        "devToolkit.reminders.statusCheckMorning": {
+          "type": "string",
+          "default": "08:30",
+          "scope": "application",
+          "pattern": "^$|^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "description": "早间状态确认时刻 (HH:MM), 提醒昨天截止且尚未完成的事项. 留空关闭. 在此时刻后一小时内首次成功检查时提醒, 同一天最多一次."
+        },
+        "devToolkit.reminders.statusCheckEvening": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "pattern": "^$|^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "description": "晚间状态确认时刻 (HH:MM), 如 20:30. 提醒今天截止且尚未完成的事项, 留空关闭. 在此时刻后一小时内首次成功检查时提醒, 同一天最多一次."
+        },
+        "devToolkit.offline.prefetch": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Prepare up to 30 assigned unfinished tasks and active bugs for offline reading."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:test": "esbuild src/test/runTest.ts --bundle --platform=node --format=cjs --outfile=dist/test/runTest.cjs && esbuild src/test/suite/index.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/test/suite/index.cjs",
+    "dev": "pnpm run watch-all",
+    "watch": "node scripts/copy-zentao-icon.mjs && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --sourcemap --watch --outfile=dist/extension.cjs",
+    "watch-all": "node scripts/watch.mjs",
+    "package": "pnpm -F @zentao-workbench/vscode-webview build && pnpm run build && vsce package --no-dependencies --out dist/zentao-workbench.vsix && node scripts/update-manifest.mjs",
+    "test": "pnpm run test:unit",
+    "test:unit": "vitest run --config vitest.config.mts",
+    "test:integration": "pnpm -F @zentao-workbench/vscode-webview build && pnpm run build && pnpm run build:test && node dist/test/runTest.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@zentao-workbench/reminder-core": "workspace:*",
+    "@zentao-workbench/vscode-webview": "workspace:*",
+    "@zentao-workbench/client": "workspace:*",
+    "@zentao-workbench/workbench": "workspace:*",
+    "@types/mocha": "10.0.10",
+    "@types/semver": "^7.8.0",
+    "@vscode/test-electron": "3.1.0",
+    "mocha": "11.8.0",
+    "selfsigned": "^5.5.0",
+    "vitest": "4.1.11"
+  },
+  "dependencies": {
+    "@zentao-workbench/ai-gateway": "workspace:*",
+    "@zentao-workbench/net-kit": "workspace:*",
+    "@zentao-workbench/vscode-core": "workspace:*",
+    "@zentao-workbench/protocol": "workspace:*",
+    "fflate": "^0.8.3",
+    "pinyin-pro": "3.29.3",
+    "semver": "^7.8.5",
+    "undici": "7.29.0"
+  }
+}

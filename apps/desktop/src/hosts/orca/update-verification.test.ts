@@ -1,0 +1,58 @@
+import { createHash } from "node:crypto";
+import { expect, it } from "vitest";
+import { orcaInstallFailure } from "./update-state";
+import { parseUpdate, verifyUpdateArchive } from "./update-verification";
+
+const bytes = Buffer.from("test archive");
+const release = {
+  schemaVersion: 1,
+  build: 257,
+  archive: "zentao-workbench-orca-build-257.tar.gz",
+  sha256: createHash("sha256").update(bytes).digest("hex"),
+};
+
+it("accepts only newer builds and exact archive names", () => {
+  expect(parseUpdate(release, 256)).toEqual(release);
+  expect(parseUpdate(release, 257)).toBeUndefined();
+  expect(parseUpdate(release, 258)).toBeUndefined();
+  expect(() => parseUpdate({ ...release, archive: "../other.tar.gz" }, 256)).toThrow(
+    "Invalid workbench update archive name",
+  );
+});
+
+it("rejects a downloaded archive that does not match the manifest digest", () => {
+  expect(() => verifyUpdateArchive(bytes, release.sha256)).not.toThrow();
+  expect(() => verifyUpdateArchive(Buffer.from("modified archive"), release.sha256)).toThrow(
+    "Invalid workbench update archive checksum",
+  );
+});
+
+it("distinguishes an Orca authorization challenge from an ordinary install failure", () => {
+  const code = `ap1-${"a".repeat(32)}`;
+  expect(
+    orcaInstallFailure(
+      257,
+      JSON.stringify({
+        ok: false,
+        error: {
+          code: "approval_required",
+          message: `Runs code as your account.\nFingerprint: ${code}`,
+          data: { pluginKey: "local.zentao-workbench", approvalFingerprint: code },
+        },
+      }),
+    ),
+  ).toMatchObject({ state: "approval", build: 257, code, details: "Runs code as your account." });
+  expect(
+    orcaInstallFailure(
+      257,
+      JSON.stringify({
+        ok: false,
+        error: { code: "plugin_invalid", message: "Invalid plugin", data: { reason: "manifest" } },
+      }),
+    ),
+  ).toMatchObject({
+    state: "failed",
+    build: 257,
+    reason: "plugin_invalid",
+  });
+});

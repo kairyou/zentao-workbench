@@ -1,0 +1,8 @@
+:host {
+  --workbench-text: var(--text-strong, CanvasText);
+  --workbench-muted: var(--text-weak, GrayText);
+  --workbench-background: var(--background-base, Canvas);
+  --workbench-field: var(--surface-raised-base, Field);
+  --workbench-hover: var(--surface-raised-hover, ButtonFace);
+  --workbench-border: var(--border-base, ButtonBorder);
+}

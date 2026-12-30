@@ -1,0 +1,20 @@
+{
+  "name": "@zentao-workbench/vscode-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./extension": "./src/extension/index.ts",
+    "./webview": "./src/webview/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.96.0",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11"
+  }
+}

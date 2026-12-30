@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>禅道工作台</title>
+    <style>
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+        background: var(--orca-card, Canvas);
+        color: var(--orca-card-foreground, CanvasText);
+        font-family: var(--orca-font-sans, "Segoe UI", sans-serif);
+        font-size: 13px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(.light) {
+          color-scheme: dark;
+        }
+      }
+      .boot-shell {
+        box-sizing: border-box;
+        height: 100%;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .boot-title {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .boot-status {
+        font-size: 12px;
+        color: var(--orca-muted-foreground, GrayText);
+      }
+      .boot-rows {
+        display: grid;
+        gap: 10px;
+      }
+      .boot-row {
+        height: 44px;
+        border-radius: 6px;
+        background: var(--orca-muted, color-mix(in srgb, CanvasText 8%, Canvas));
+        opacity: 0.72;
+      }
+      .boot-row:nth-child(2) {
+        opacity: 0.56;
+      }
+      .boot-row:nth-child(3) {
+        opacity: 0.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <main class="boot-shell" aria-busy="true" aria-label="正在加载禅道工作台">
+        <div class="boot-title">我的工作项</div>
+        <div class="boot-status">正在加载工作台...</div>
+        <div class="boot-rows" aria-hidden="true">
+          <div class="boot-row"></div>
+          <div class="boot-row"></div>
+          <div class="boot-row"></div>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="./client.tsx"></script>
+  </body>
+</html>

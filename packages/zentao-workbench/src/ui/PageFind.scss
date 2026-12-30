@@ -1,0 +1,47 @@
+.page-find-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  &:has(> .page-find) {
+    --wb-sticky-top-offset: 40px;
+  }
+}
+
+.page-find-content {
+  flex: 1 0 auto;
+  min-width: 0;
+}
+
+.page-find {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--wb-border-default, var(--vscode-widget-border, var(--vscode-panel-border)));
+  background: var(--wb-surface-popover, var(--vscode-editorWidget-background, var(--vscode-sideBar-background)));
+  box-shadow: var(--td-shadow-1, 0 2px 8px var(--vscode-widget-shadow, #0004));
+
+  > .page-find-input { flex: 1; min-width: 0; }
+  > .t-button { flex-shrink: 0; }
+}
+
+.page-find-count {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+}
+
+::highlight(page-find) {
+  background-color: var(--vscode-editor-findMatchHighlightBackground, #eaad3066);
+}
+
+::highlight(page-find-active) {
+  background-color: var(--vscode-editor-findMatchBackground, #eaad30);
+  color: var(--vscode-editor-findMatchForeground, #000);
+}

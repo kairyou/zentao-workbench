@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+.vscode-test/
+.scratch/
+*.log
+*.vsix
+
+# External archives
+*.zip
+*.tar.gz
+*.tgz
+*.tar.bz2
+*.tbz2
+*.tar
+
+# Claude desktop preview launcher (local only)
+.claude/launch.json

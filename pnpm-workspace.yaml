@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - apps/*/webview-ui
+  - packages/*
+
+allowBuilds:
+  '@parcel/watcher': false
+  "@vscode/vsce-sign": true
+  esbuild: true
+  keytar: false
+  protobufjs: false

@@ -1,0 +1,11 @@
+src/
+scripts/
+webview-ui/
+.vscode-test/
+tsconfig.json
+vitest.config.ts
+vitest.config.mts
+dist/test/
+dist/latest.json
+**/*.map
+*.vsix

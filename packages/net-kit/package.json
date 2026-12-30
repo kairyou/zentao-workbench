@@ -1,0 +1,22 @@
+{
+  "name": "@zentao-workbench/net-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./limited-body": "./src/limited-body.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "undici": "7.29.0"
+  },
+  "devDependencies": {
+    "selfsigned": "^5.5.0",
+    "vitest": "4.1.11"
+  }
+}

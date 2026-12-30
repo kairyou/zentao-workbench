@@ -1,0 +1,9 @@
+:host {
+  --workbench-font: var(--dsw-font-family, "Segoe UI", sans-serif);
+  --workbench-text: var(--dsw-alias-label-primary, CanvasText);
+  --workbench-muted: var(--dsw-alias-label-secondary, GrayText);
+  --workbench-background: var(--dsw-alias-bg-base, Canvas);
+  --workbench-field: var(--dsw-alias-bg-layer-2, Field);
+  --workbench-hover: var(--dsw-alias-bg-layer-3, ButtonFace);
+  --workbench-border: var(--dsw-alias-border-l2, ButtonBorder);
+}

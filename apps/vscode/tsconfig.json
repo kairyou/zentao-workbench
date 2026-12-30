@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["mocha", "node", "vscode"]
+  },
+  "include": ["src/**/*.ts"]
+}

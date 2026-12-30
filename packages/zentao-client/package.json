@@ -1,0 +1,56 @@
+{
+  "name": "@zentao-workbench/client",
+  "version": "0.1.0",
+  "description": "Cross-version ZenTao PMS API client with normalized tasks, bugs, stories, efforts, comments, and authenticated media streams.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kairyou/zentao-workbench.git",
+    "directory": "packages/zentao-client"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./connection-check": "./src/connection-check.ts",
+    "./html": "./src/html.ts",
+    "./work-item-status": "./src/work-item-status.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./connection-check": {
+        "types": "./dist/connection-check.d.ts",
+        "import": "./dist/connection-check.js"
+      },
+      "./html": {
+        "types": "./dist/html.d.ts",
+        "import": "./dist/html.js"
+      },
+      "./work-item-status": {
+        "types": "./dist/work-item-status.d.ts",
+        "import": "./dist/work-item-status.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "4.1.11"
+  },
+  "dependencies": {
+    "stream-json": "3.9.0"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "manifestVersion": 2,
+  "id": "zentao-workbench",
+  "name": "禅道工作台",
+  "version": "0.1.0",
+  "description": "查看我的禅道任务和 Bug, 按 ID 打开详情并复制给 Agent.",
+  "engines": { "orca": ">=1.4.274" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "worker.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "zentao",
+        "title": "禅道",
+        "entry": "panel/index.html",
+        "ui": "html"
+      }
+    ],
+    "commands": [{ "id": "zentao.openWorkbench", "title": "打开禅道工作台", "when": "workspace" }],
+    "statusBarItems": [
+      {
+        "id": "assignments",
+        "text": "禅道",
+        "icon": "bell",
+        "tooltip": "点击打开禅道工作台",
+        "command": "zentao.openWorkbench"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "secrets:own" },
+    { "kind": "storage:own" },
+    { "kind": "notifications:show" }
+  ]
+}

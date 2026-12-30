@@ -1,0 +1,4 @@
+{
+  "id": "zentao-workbench",
+  "requirements": { "paseo": ">=0.18.2" }
+}

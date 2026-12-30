@@ -1,0 +1,38 @@
+{
+  "name": "@zentao-workbench/reminder-core",
+  "version": "0.1.0",
+  "description": "Shared due-date classification and status-check reminder logic for ZenTao tasks and bugs.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kairyou/zentao-workbench.git",
+    "directory": "packages/reminder-core"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "4.1.11"
+  }
+}

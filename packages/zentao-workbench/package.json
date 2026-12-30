@@ -1,0 +1,66 @@
+{
+  "name": "@zentao-workbench/workbench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./ui": "./src/ui/index.ts",
+    "./browser-page-find": "./src/browser-page-find.ts",
+    "./browser-screenshots": "./src/browser-screenshots.ts",
+    "./image-clipboard": "./src/image-clipboard.ts",
+    "./view-model": "./src/view-model/index.ts",
+    "./action-drafts": "./src/ui/workbench/useActionDrafts.ts",
+    "./service": "./src/service/index.ts",
+    "./commit-prompt": "./src/commit/prompt.ts",
+    "./commit-input": "./src/commit/input.ts",
+    "./commit-output": "./src/commit/output.ts",
+    "./commit-git": "./src/commit/git.ts",
+    "./commit-git-actions": "./src/commit/git-actions.ts",
+    "./commit-generation": "./src/commit/generation.ts",
+    "./commit-api-gateway": "./src/commit/api-gateway.ts",
+    "./commit-api-models": "./src/commit/api-models.ts",
+    "./commit-cli-registry": "./src/commit/cli/registry.ts",
+    "./commit-types": "./src/commit/types.ts",
+    "./commit-discovery": "./src/commit/discovery.ts",
+    "./prompt-editor": "./src/ui/PromptEditor.tsx",
+    "./agent-template": "./src/ui/useAgentTemplate.ts",
+    "./commit-cli-fields": "./src/ui/CommitCliFields.tsx",
+    "./commit-work-items": "./src/commit/work-item-source.ts",
+    "./styles.scss": "./src/ui/styles.scss",
+    "./page-find.scss": "./src/ui/PageFind.scss",
+    "./zentao.svg": "./assets/zentao.svg"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@zentao-workbench/ai-gateway": "workspace:*",
+    "@zentao-workbench/reminder-core": "workspace:*",
+    "@zentao-workbench/protocol": "workspace:*",
+    "@zentao-workbench/client": "workspace:*",
+    "@tiptap/extension-image": "^3.31.3",
+    "@tiptap/react": "^3.31.3",
+    "@tiptap/starter-kit": "^3.31.3",
+    "cross-spawn": "7.0.6",
+    "tdesign-icons-react": "0.6.11",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tdesign-react": "^1.18.2"
+  },
+  "devDependencies": {
+    "@types/cross-spawn": "6.0.6",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "jsdom": "30.0.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "tdesign-react": "1.18.2",
+    "vitest": "4.1.11"
+  }
+}
