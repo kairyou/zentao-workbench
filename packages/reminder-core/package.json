@@ -1,6 +1,6 @@
 {
   "name": "@zentao-workbench/reminder-core",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Shared due-date classification and status-check reminder logic for ZenTao tasks and bugs.",
   "license": "MIT",
   "homepage": "https://github.com/kairyou/zentao-workbench#readme",
