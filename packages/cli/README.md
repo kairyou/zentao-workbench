@@ -21,6 +21,7 @@ npx @zentao-workbench/cli install vscode
 - `--base-url <url>`: Custom release download base URL (for mirrors).
 - `--dir <path>`: Custom destination directory for desktop plugins (default: `~/.zentao-workbench/plugins/<client>`).
 - `--profile <name>`: DSH profile name (for `dsh`).
+- `--approve <code>`: Orca permission approval fingerprint (for `orca`, printed by Orca on first install).
 - `--config <path>`: Explicit `opencode.json` / `opencode.jsonc` path (for `opencode`).
 - `--editor <cmd>`: Editor CLI command for `vscode` (default: `code`; e.g., `cursor`, `windsurf`).
 - `--dry-run`: Print resolved download URL, destination directory, and host command without modifying anything.

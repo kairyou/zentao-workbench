@@ -58,7 +58,9 @@ npx @zentao-workbench/cli install dsh --profile desktop
 npx @zentao-workbench/cli install opencode
 ```
 
-Useful flags: `--version v0.1.0` to pin a version, `--from <local-file>` for offline install, `--base-url <mirror>` for custom mirrors, `--dry-run` to preview.
+Useful flags: `--approve <code>` to confirm Orca permissions on first install, `--version v0.1.1` to pin a version, `--from <local-file>` for offline install, `--base-url <mirror>` for custom mirrors, `--dry-run` to preview.
+
+See [VS Code Extension Guide](docs/guides/vscode-extension.md) and [Desktop Plugins Guide](apps/desktop/README.md) for client details and capability matrix.
 
 ### Manual Download (GitHub Releases)
 
@@ -81,38 +83,6 @@ pnpm add @zentao-workbench/reminder-core
 
 See [packages/zentao-client/README.md](packages/zentao-client/README.md) and [packages/reminder-core/README.md](packages/reminder-core/README.md).
 
-## Build & Install from Source
-
-Requires **Node.js >= 24** and **pnpm >= 11**.
-
-```bash
-pnpm install
-pnpm check
-pnpm typecheck
-pnpm test
-```
-
-### VS Code Extension
-
-```bash
-pnpm package:vscode
-# Output: apps/vscode/dist/zentao-workbench.vsix
-code --install-extension apps/vscode/dist/zentao-workbench.vsix
-```
-
-See [apps/vscode/README.md](apps/vscode/README.md) and [docs/guides/vscode-extension.md](docs/guides/vscode-extension.md) for full details.
-
-### Desktop Coding-Agent Plugins
-
-```bash
-pnpm install:desktop -c orca
-pnpm install:desktop -c paseo
-pnpm install:desktop -c dsh --profile desktop
-pnpm install:desktop -c opencode
-```
-
-See [apps/desktop/README.md](apps/desktop/README.md) for host version requirements and client capability matrix.
-
 ## Repository Structure
 
 ```text
@@ -129,6 +99,10 @@ packages/
   ai-gateway/               Multi-protocol model API client
   net-kit/                  TLS-aware fetch and bounded response reader
 ```
+
+## Development & Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, testing, and building from source.
 
 ## License
 

@@ -19,6 +19,7 @@ export interface InstallOptions {
   baseUrl?: string;
   dir?: string;
   profile?: string;
+  approve?: string;
   config?: string;
   editor?: string;
   dryRun?: boolean;
@@ -99,6 +100,7 @@ export function parseCliArgs(
     else if (flag === "--base-url") options.baseUrl = takeValue();
     else if (flag === "--dir") options.dir = takeValue();
     else if (flag === "--profile") options.profile = takeValue();
+    else if (flag === "--approve") options.approve = takeValue();
     else if (flag === "--config") options.config = takeValue();
     else if (flag === "--editor") options.editor = takeValue();
     else if (flag === "--dry-run") options.dryRun = true;
@@ -122,11 +124,12 @@ export function formatHelp(): string {
     "  vscode     Install ZenTao Workbench VSIX into VS Code / Cursor / Windsurf",
     "",
     "Options:",
-    "  --version <tag>    Release tag (default: latest)",
+    "  --version <tag>    Release tag (default: bundled package, or latest)",
     "  --from <file>      Install from local .tar.gz or .vsix file (offline)",
     "  --base-url <url>   Custom release download mirror base URL",
     "  --dir <path>       Custom desktop plugin directory (default: ~/.zentao-workbench/plugins/<client>)",
     "  --profile <name>   DSH profile name (for dsh)",
+    "  --approve <code>   Orca permission approval fingerprint (for orca)",
     "  --config <path>    OpenCode config file path (for opencode)",
     "  --editor <cmd>     Editor CLI command (default: code; e.g., cursor, windsurf)",
     "  --dry-run          Show planned actions without writing files or running host CLI",
@@ -149,30 +152,63 @@ async function loadPackageBytes(
   return { bytes: new Uint8Array(await response.arrayBuffer()), source: source.location };
 }
 
-function runHostCommand(command: string, args: readonly string[]): void {
-  const result = spawnSync(command, args, {
-    stdio: "inherit",
-    shell: process.platform === "win32",
-  });
-  if (result.error) {
-    throw new Error(`Could not run "${command}": ${result.error.message}`);
-  }
-  if (result.status !== 0) {
-    throw new Error(`Command "${command} ${args.join(" ")}" exited with code ${result.status}`);
-  }
+export function quoteWindowsArg(arg: string): string {
+  if (arg.length > 0 && !/[\s"&|<>^()]/.test(arg)) return arg;
+  return `"${arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`;
 }
+
+export interface HostCommandOutcome {
+  status: number | null;
+  notFound: boolean;
+  errorMessage?: string;
+}
+
+function runHostCommand(command: string, args: readonly string[]): HostCommandOutcome {
+  const direct = spawnSync(command, args, { stdio: "inherit", windowsHide: false });
+  if (!direct.error) {
+    return { status: direct.status, notFound: direct.status === 127 };
+  }
+  const code = (direct.error as NodeJS.ErrnoException).code;
+  if (process.platform === "win32" && code === "ENOENT") {
+    const commandLine = [quoteWindowsArg(command), ...args.map(quoteWindowsArg)].join(" ");
+    const viaCmd = spawnSync("cmd.exe", ["/d", "/s", "/c", `"${commandLine}"`], {
+      stdio: "inherit",
+      windowsVerbatimArguments: true,
+    });
+    if (!viaCmd.error) {
+      return { status: viaCmd.status, notFound: viaCmd.status === 9009 };
+    }
+    return { status: null, notFound: true, errorMessage: viaCmd.error.message };
+  }
+  return {
+    status: null,
+    notFound: code === "ENOENT",
+    errorMessage: direct.error.message,
+  };
+}
+
+const MACOS_EDITOR_PATHS: Readonly<Record<string, string>> = {
+  code: "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+  cursor: "/Applications/Cursor.app/Contents/Resources/app/bin/cursor",
+  windsurf: "/Applications/Windsurf.app/Contents/Resources/app/bin/windsurf",
+};
 
 export function buildHostCommand(
   options: InstallOptions,
   targetPath: string,
 ): { command: string; args: string[] } | undefined {
   if (options.client === "vscode") {
-    return { command: options.editor || "code", args: ["--install-extension", targetPath] };
+    const editor = options.editor || "code";
+    return { command: editor, args: ["--install-extension", targetPath] };
   }
   if (options.client === "orca") {
     const orca =
       process.env.ORCA_CLI_COMMAND || (process.platform === "linux" ? "orca-ide" : "orca");
-    return { command: orca, args: ["plugin", "install", targetPath, "--environment", "local"] };
+    const approveArgs = options.approve ? ["--approve", options.approve] : [];
+    return {
+      command: orca,
+      args: ["plugin", "install", targetPath, "--environment", "local", ...approveArgs],
+    };
   }
   if (options.client === "paseo") {
     return { command: "paseo", args: ["plugin", "install", targetPath] };
@@ -184,28 +220,55 @@ export function buildHostCommand(
   return undefined;
 }
 
-async function swapDirectory(staging: string, target: string): Promise<void> {
+async function swapDirectory(staging: string, target: string, client: string): Promise<void> {
   const backup = `${target}.prev-${randomUUID()}`;
   let backedUp = false;
   try {
     await rename(target, backup);
     backedUp = true;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EPERM" || code === "EBUSY") {
+      throw new Error(
+        `Target directory "${target}" is locked by a running process. Close ${client} and retry.`,
+      );
+    }
+    if (code !== "ENOENT") throw error;
   }
   try {
     await rename(staging, target);
   } catch (error) {
     if (backedUp) await rename(backup, target).catch(() => undefined);
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EPERM" || code === "EBUSY") {
+      throw new Error(
+        `Target directory "${target}" is locked by a running process. Close ${client} and retry.`,
+      );
+    }
     throw error;
   }
   if (backedUp) await rm(backup, { recursive: true, force: true }).catch(() => undefined);
 }
 
+export function postInstallHint(client: ClientTarget, targetPath: string): string {
+  switch (client) {
+    case "vscode":
+      return "Done. If upgrading an existing install, run 'Developer: Reload Window' in your editor.";
+    case "orca":
+      return "Done. Open 'ZenTao' (禅道) from Orca's right sidebar.";
+    case "paseo":
+      return "Done. Open 'ZenTao' (禅道) in Paseo Workspace or Explorer.";
+    case "dsh":
+      return `Done. Add 'ZenTao' (禅道) in DSH's right sidebar (installed from ${targetPath}).`;
+    case "opencode":
+      return "Done. Open a session in OpenCode Desktop and add 'ZenTao' (禅道) from the '+' sidebar menu.";
+  }
+}
+
 export async function installClient(
   options: InstallOptions,
   log: (line: string) => void = console.log,
-): Promise<{ source: string; targetPath: string }> {
+): Promise<{ source: string; targetPath: string; approvalRequired?: boolean }> {
   const resolvedSource = resolvePackageSource(options);
   const sourceLabel = `${resolvedSource.kind}: ${resolvedSource.location}`;
 
@@ -227,8 +290,33 @@ export async function installClient(
     try {
       await writeFile(vsixPath, loaded.bytes);
       const cmd = buildHostCommand(options, vsixPath);
-      if (cmd) runHostCommand(cmd.command, cmd.args);
+      if (cmd) {
+        let outcome = runHostCommand(cmd.command, cmd.args);
+        if (outcome.notFound && process.platform === "darwin") {
+          const fallback = MACOS_EDITOR_PATHS[cmd.command];
+          if (fallback && existsSync(fallback)) {
+            outcome = runHostCommand(fallback, cmd.args);
+          }
+        }
+        if (outcome.notFound) {
+          const savedDir = join(homedir(), ".zentao-workbench");
+          const savedVsix = join(savedDir, "zentao-workbench.vsix");
+          await mkdir(savedDir, { recursive: true });
+          await writeFile(savedVsix, loaded.bytes);
+          throw new Error(
+            `Editor CLI "${cmd.command}" was not found in PATH.\n` +
+              `Saved VSIX to: ${savedVsix}\n` +
+              `Install it manually via 'Extensions: Install from VSIX...', or install '${cmd.command}' in PATH and retry.`,
+          );
+        }
+        if (outcome.status !== 0) {
+          throw new Error(
+            `Command "${cmd.command} ${cmd.args.join(" ")}" failed (exit code ${outcome.status ?? "unknown"}).`,
+          );
+        }
+      }
       log(`Installed ZenTao Workbench into ${options.editor || "code"}.`);
+      log(postInstallHint("vscode", vsixPath));
       return { source: loaded.source, targetPath: vsixPath };
     } finally {
       await rm(workdir, { recursive: true, force: true });
@@ -256,7 +344,7 @@ export async function installClient(
   try {
     const count = await extractTarGz(loaded.bytes, staging);
     if (count === 0) throw new Error("Downloaded archive did not contain any files");
-    await swapDirectory(staging, targetDir);
+    await swapDirectory(staging, targetDir, options.client);
   } catch (error) {
     await rm(staging, { recursive: true, force: true }).catch(() => undefined);
     throw error;
@@ -269,11 +357,41 @@ export async function installClient(
         ? `Registered ZenTao Workbench in ${result.configPath} (${result.entry}).`
         : `ZenTao Workbench is already registered in ${result.configPath}.`,
     );
+    log(postInstallHint("opencode", targetDir));
     return { source: loaded.source, targetPath: targetDir };
   }
 
   const cmd = buildHostCommand(options, targetDir);
-  if (cmd) runHostCommand(cmd.command, cmd.args);
+  if (cmd) {
+    const outcome = runHostCommand(cmd.command, cmd.args);
+    if (options.client === "orca" && outcome.status === 3) {
+      log("");
+      log("Orca requires your permission approval before enabling this plugin.");
+      log(
+        "Review the permissions printed above, then re-run the exact --approve command from Orca, or run:",
+      );
+      log("  npx @zentao-workbench/cli install orca --approve <fingerprint>");
+      return { source: loaded.source, targetPath: targetDir, approvalRequired: true };
+    }
+    if (outcome.notFound) {
+      throw new Error(
+        `Host CLI "${cmd.command}" was not found in PATH.\n` +
+          `Plugin files have already been extracted to: ${targetDir}\n` +
+          `You can import that directory directly in ${options.client} or add "${cmd.command}" to PATH and retry.`,
+      );
+    }
+    if (outcome.status !== 0) {
+      const extra =
+        options.client === "dsh" && !options.profile
+          ? "\nHint: DSH desktop often requires '--profile desktop'."
+          : "";
+      throw new Error(
+        `Command "${cmd.command} ${cmd.args.join(" ")}" failed (exit code ${outcome.status ?? "unknown"}).` +
+          `\nExtracted files remain at: ${targetDir}${extra}`,
+      );
+    }
+  }
   log(`Installed ZenTao Workbench for ${options.client} (${targetDir}).`);
+  log(postInstallHint(options.client, targetDir));
   return { source: loaded.source, targetPath: targetDir };
 }

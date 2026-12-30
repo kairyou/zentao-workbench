@@ -7,6 +7,7 @@ import {
   buildHostCommand,
   installClient,
   parseCliArgs,
+  quoteWindowsArg,
   resolveDownloadUrl,
   resolvePackageSource,
 } from "./index.js";
@@ -48,6 +49,10 @@ describe("parseCliArgs and URL resolution", () => {
       command: "install",
       options: { client: "orca", dryRun: true },
     });
+    expect(parseCliArgs(["install", "orca", "--approve", "ap1-demo"])).toEqual({
+      command: "install",
+      options: { client: "orca", approve: "ap1-demo" },
+    });
     expect(() => parseCliArgs(["install", "unknown"])).toThrow("Unsupported client");
   });
 
@@ -76,6 +81,21 @@ describe("parseCliArgs and URL resolution", () => {
       command: "cursor",
       args: ["--install-extension", "/tmp/ext.vsix"],
     });
+    const orcaWithApprove = buildHostCommand(
+      { client: "orca", approve: "ap1-abc" },
+      "/tmp/orca dir",
+    );
+    expect(orcaWithApprove?.args).toEqual([
+      "plugin",
+      "install",
+      "/tmp/orca dir",
+      "--environment",
+      "local",
+      "--approve",
+      "ap1-abc",
+    ]);
+    expect(quoteWindowsArg("plain-arg")).toBe("plain-arg");
+    expect(quoteWindowsArg("C:\\Users\\John Doe\\plugin")).toBe('"C:\\Users\\John Doe\\plugin"');
   });
 });
 

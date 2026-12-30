@@ -58,7 +58,9 @@ npx @zentao-workbench/cli install dsh --profile desktop
 npx @zentao-workbench/cli install opencode
 ```
 
-常用参数: `--version v0.1.0` 指定版本, `--from <本地压缩包>` 离线安装, `--base-url <镜像地址>` 指定镜像源, `--dry-run` 预览步骤.
+常用参数: `--approve <授权码>` 确认 Orca 首次安装权限, `--version v0.1.1` 指定版本, `--from <本地包>` 离线安装, `--base-url <镜像地址>` 指定镜像源, `--dry-run` 预览步骤.
+
+详细配置与客户端能力差异见 [VS Code 扩展指南](docs/guides/vscode-extension.md) 与 [桌面 Agent 插件说明](apps/desktop/README.md).
 
 ### 手动下载预构建包 (GitHub Releases)
 
@@ -83,38 +85,6 @@ pnpm add @zentao-workbench/reminder-core
 
 使用说明见 [packages/zentao-client/README.md](packages/zentao-client/README.md) 与 [packages/reminder-core/README.md](packages/reminder-core/README.md).
 
-## 从源码构建与安装
-
-环境要求: **Node.js >= 24** 和 **pnpm >= 11**.
-
-```bash
-pnpm install
-pnpm check
-pnpm typecheck
-pnpm test
-```
-
-### VS Code 扩展
-
-```bash
-pnpm package:vscode
-# 产物: apps/vscode/dist/zentao-workbench.vsix
-code --install-extension apps/vscode/dist/zentao-workbench.vsix
-```
-
-详细配置, 快捷键与常见问题见 [apps/vscode/README.md](apps/vscode/README.md) 和 [docs/guides/vscode-extension.md](docs/guides/vscode-extension.md).
-
-### 桌面 AI Agent 客户端插件
-
-```bash
-pnpm install:desktop -c orca
-pnpm install:desktop -c paseo
-pnpm install:desktop -c dsh --profile desktop
-pnpm install:desktop -c opencode
-```
-
-各客户端版本要求与能力差异矩阵见 [apps/desktop/README.md](apps/desktop/README.md).
-
 ## 目录结构
 
 ```text
@@ -131,6 +101,10 @@ packages/
   ai-gateway/               多协议模型 API 客户端
   net-kit/                  支持自定义 TLS 的安全请求与有界读取工具
 ```
+
+## 开发与贡献
+
+本地开发, 测试与构建说明见 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 开源协议
 
