@@ -220,14 +220,7 @@ vi.mock("./git", async (original) => ({
   readStagedDiff: mocks.read,
 }));
 
-import * as vscode from "vscode";
-import { CommitMessageController, secretName } from "./CommitMessageController";
-import {
-  CommitMessageReasoningOnlyError,
-  CommitMessageTooLongError,
-  RetryableCommitMessageError,
-} from "./gateway";
-import { DEFAULT_COMMIT_PROMPT } from "./prompt";
+import { DEFAULT_COMMIT_PROMPT } from "@zentao-workbench/workbench/commit-prompt";
 import {
   arrangeCandidates,
   type CommitWorkItemCandidate,
@@ -237,7 +230,14 @@ import {
   typedReference,
   workItemFromBranch,
   workItemFromInput,
-} from "./workItemSource";
+} from "@zentao-workbench/workbench/commit-work-items";
+import * as vscode from "vscode";
+import { CommitMessageController, secretName } from "./CommitMessageController";
+import {
+  CommitMessageReasoningOnlyError,
+  CommitMessageTooLongError,
+  RetryableCommitMessageError,
+} from "./gateway";
 
 const panelOpen = vi.hoisted(() => vi.fn(async () => undefined));
 vi.mock("./SettingsPanel", () => ({

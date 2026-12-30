@@ -3,6 +3,22 @@
   "version": "0.1.0",
   "description": "Cross-version ZenTao PMS API client with normalized tasks, bugs, stories, efforts, comments, and authenticated media streams.",
   "license": "MIT",
+  "homepage": "https://github.com/kairyou/zentao-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/kairyou/zentao-workbench/issues"
+  },
+  "keywords": [
+    "zentao",
+    "zentaopms",
+    "禅道",
+    "api-client",
+    "sdk",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
   "repository": {
     "type": "git",
     "url": "https://github.com/kairyou/zentao-workbench.git",

@@ -2,9 +2,11 @@ import type { ModelFieldOptions } from "@zentao-workbench/protocol";
 import { connectWebview, getVsCodeApi } from "@zentao-workbench/vscode-core/webview";
 import { CommitCliFields } from "@zentao-workbench/workbench/commit-cli-fields";
 import {
+  COMMIT_API_PROTOCOLS,
   COMMIT_SOURCE_OPTIONS,
   type CommitCatalog,
 } from "@zentao-workbench/workbench/commit-types";
+import { PromptEditor } from "@zentao-workbench/workbench/prompt-editor";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircleIcon, FileSearchIcon, RefreshIcon, SaveIcon } from "tdesign-icons-react";
 import {
@@ -20,7 +22,6 @@ import {
   Switch,
   Tooltip,
 } from "tdesign-react";
-import { PromptEditor } from "./PromptEditor";
 import "./CommitSettings.scss";
 
 interface GatewayDraft {
@@ -372,7 +373,7 @@ export function CommitSettings() {
     <main className="commit-settings">
       <header>
         <div>
-          <span className="settings-brand">Dev Toolkit</span>
+          <span className="settings-brand">ZenTao Workbench</span>
           <h1>AI 配置</h1>
         </div>
       </header>
@@ -423,14 +424,7 @@ export function CommitSettings() {
               style={{ display: source === "cli" ? "none" : undefined }}
             >
               <Form.FormItem label="API 协议" name="protocol">
-                <Select
-                  inputProps={{ name: "commitProtocol" }}
-                  options={[
-                    { value: "chat-completions", label: "OpenAI - Chat Completions" },
-                    { value: "responses", label: "OpenAI - Responses" },
-                    { value: "anthropic", label: "Anthropic - Messages" },
-                  ]}
-                />
+                <Select inputProps={{ name: "commitProtocol" }} options={COMMIT_API_PROTOCOLS} />
               </Form.FormItem>
               <Form.FormItem label="Base URL" name="baseUrl">
                 <Input placeholder="https://gateway.example/v1" />

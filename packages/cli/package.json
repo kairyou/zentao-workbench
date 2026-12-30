@@ -1,0 +1,58 @@
+{
+  "name": "@zentao-workbench/cli",
+  "version": "0.1.0",
+  "description": "One-command installer CLI for ZenTao Workbench plugins (VS Code, Orca, Paseo, DSH, OpenCode).",
+  "license": "MIT",
+  "homepage": "https://github.com/kairyou/zentao-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/kairyou/zentao-workbench/issues"
+  },
+  "keywords": [
+    "zentao",
+    "zentaopms",
+    "禅道",
+    "cli",
+    "vscode",
+    "orca",
+    "paseo",
+    "opencode"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kairyou/zentao-workbench.git",
+    "directory": "packages/cli"
+  },
+  "type": "module",
+  "bin": {
+    "zentao-workbench": "./dist/cli.js"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vitest": "4.1.11"
+  }
+}

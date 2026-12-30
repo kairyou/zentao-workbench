@@ -3,6 +3,22 @@
   "version": "0.1.0",
   "description": "Shared due-date classification and status-check reminder logic for ZenTao tasks and bugs.",
   "license": "MIT",
+  "homepage": "https://github.com/kairyou/zentao-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/kairyou/zentao-workbench/issues"
+  },
+  "keywords": [
+    "zentao",
+    "禅道",
+    "reminder",
+    "due-date",
+    "scheduler",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
   "repository": {
     "type": "git",
     "url": "https://github.com/kairyou/zentao-workbench.git",

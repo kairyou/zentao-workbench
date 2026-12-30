@@ -1,4 +1,4 @@
-# Dev Toolkit
+# ZenTao Workbench
 
 VSCode 禅道工作台, 提供任务/Bug/软件需求查看, 提醒, 人工确认的状态操作及 agent 快照交接. 同时提供通用的 Git 提交信息生成, 不要求配置禅道连接.
 
@@ -62,7 +62,7 @@ Bug 详情支持确认和指派. 确认只对未确认的激活 Bug 显示, 保�
 
 ## 统一设置
 
-面板标题栏齿轮打开 `Dev Toolkit 设置`, 包含禅道连接, 提醒与同步, 离线与存储, 详情导出, AI 配置. 已保存的密码不回显到设置页, 输入框只提示 "已保存, 留空则继续使用": 留空时由扩展后台使用已保存的密码, 填写新密码则替换它; 眼睛图标只切换显示正在输入的内容. 切换服务器或登录账号会清空密码草稿, 需要重新填写. 密码只保存在 SecretStorage, 不写入设置, 也不发给设置页.
+面板标题栏齿轮打开 `ZenTao Workbench 设置`, 包含禅道连接, 提醒与同步, 离线与存储, 详情导出, AI 配置. 已保存的密码不回显到设置页, 输入框只提示 "已保存, 留空则继续使用": 留空时由扩展后台使用已保存的密码, 填写新密码则替换它; 眼睛图标只切换显示正在输入的内容. 切换服务器或登录账号会清空密码草稿, 需要重新填写. 密码只保存在 SecretStorage, 不写入设置, 也不发给设置页.
 
 ## 功能开关
 
@@ -70,7 +70,7 @@ Bug 详情支持确认和指派. 确认只对未确认的激活 Bug 显示, 保�
 
 新任务或 Bug 分配给你时, 插件会弹出通知, 点击即可查看. 默认每 5 分钟检查, 侧栏隐藏时也有效; 首次连接不提醒已有事项. 可在 VSCode 设置中关闭 `devToolkit.reminders.newAssignments`. 需要保持 VSCode 运行并连接禅道.
 
-在 VSCode 设置搜索 `Dev Toolkit`, 可以独立启用以下模块, 两者默认开启:
+在 VSCode 设置搜索 `ZenTao Workbench`, 可以独立启用以下模块, 两者默认开启:
 
 | 用户设置 | 关闭时的行为 |
 | --- | --- |
@@ -87,7 +87,7 @@ Task/Bug 详情的 `生成提交` 会将当前类型和 ID 作为上下文, 根�
 
 SCM 的 Git 仓库标题栏提供 `Generate Commit Message` 按钮, 命令面板也可调用.
 
-1. 执行 `Dev Toolkit: Configure Commit Message Gateway`, 在配置页填写协议, Base URL, API Key 和模型, 确认保存. 首次未配置时点击生成也会打开此页. SCM 图标悬停显示 `Dev Toolkit - Generate Commit Message`.
+1. 执行 `ZenTao Workbench: Configure Commit Message Gateway`, 在配置页填写协议, Base URL, API Key 和模型, 确认保存. 首次未配置时点击生成也会打开此页. SCM 图标悬停显示 `ZenTao Workbench - Generate Commit Message`.
 2. 暂存要提交的改动, 点击 `Generate Commit Message`. 多仓库时使用点击按钮所在的仓库; 从命令面板调用时可选择仓库.
 3. 生成结果填入 SCM 输入框, 核对后自行提交. 已有文本时先确认替换. 生成期间修改文本或暂存内容时, 不覆盖现有输入.
 
@@ -120,7 +120,7 @@ API 模式支持 HTTP (自托管地址) 或 HTTPS, 请求由 Extension Host 直�
 
 OpenAI 协议通常填写 `https://gateway.example/v1`, 分别追加 `/chat/completions` 或 `/responses`. Anthropic 可填网关根地址或以 `/v1` 结尾的地址, 请求 `/v1/messages`. 不自动探测或轮流重试协议.
 
-Key 不保存在 settings.json, 而是按 Base URL 保存在 VSCode SecretStorage. 可用 `Dev Toolkit: Set Commit Message API Key` 修改, `Dev Toolkit: Clear Commit Message API Key` 删除. 换网关地址需设置对应 Key, 不会把旧网关的 Key 自动发往新地址.
+Key 不保存在 settings.json, 而是按 Base URL 保存在 VSCode SecretStorage. 可用 `ZenTao Workbench: Set Commit Message API Key` 修改, `ZenTao Workbench: Clear Commit Message API Key` 删除. 换网关地址需设置对应 Key, 不会把旧网关的 Key 自动发往新地址.
 
 ### 自定义 Prompt
 
@@ -140,7 +140,7 @@ Key 不保存在 settings.json, 而是按 Base URL 保存在 VSCode SecretStorag
 
 模型达到 token 上限, 未完成, 只返回思考, 正文为空或正文过长时保留原提交输入. 原生通知提供"重新生成", "模型配置"和"查看 API 日志"入口. 重新生成会读取同一仓库当前暂存内容和配置, 关闭通知或打开配置/日志均不自动重试. 拒绝回答单独报错, 不当成空正文处理.
 
-执行 `Dev Toolkit: Edit Commit Message Prompt`, 会打开预填当前规则的 Markdown 编辑器. 保存即可写入 VSCode 用户设置, 不在项目中生成文件, 不需要手动转义 JSON. 执行 `Dev Toolkit: Reset Commit Message Prompt` 并确认可恢复默认; 有未保存编辑时先保存或关闭.
+执行 `ZenTao Workbench: Edit Commit Message Prompt`, 会打开预填当前规则的 Markdown 编辑器. 保存即可写入 VSCode 用户设置, 不在项目中生成文件, 不需要手动转义 JSON. 执行 `ZenTao Workbench: Reset Commit Message Prompt` 并确认可恢复默认; 有未保存编辑时先保存或关闭.
 
 默认内置 [agent-tools at-commit](https://github.com/kairyou/agent-tools) 公开生成规则的适配快照: 中文描述, Conventional Commits, 单行标题, 最多 74 个字符, 突出实际代码改动主线. 不动态读取本机 agent-tools 安装, 不读取其配置或 Key. 编辑自定义 prompt 可以调整语言, 长度与格式, 扩展自动附加暂存 diff, 无需占位符.
 
@@ -154,15 +154,15 @@ Key 不保存在 settings.json, 而是按 Base URL 保存在 VSCode SecretStorag
 
 F5 启动调试, Vite 热更新 Webview; Extension Host 改动后用 Ctrl+Shift+F5 重启. 终端输入 q 后回车或按 Ctrl+C 停止 watcher. 端口占用时先用 `Tasks: Terminate Task` 结束旧任务.
 
-在 Output 选择 `Dev Toolkit - Model API` 或 `Dev Toolkit - ZenTao API`, 或在 AI 配置页点击"查看 API 日志". 普通日志包含脱敏请求信息, HTTP 状态, 耗时, token 用量和校验结果, 不记录正文或凭据.
+在 Output 选择 `ZenTao Workbench - Model API` 或 `ZenTao Workbench - ZenTao API`, 或在 AI 配置页点击"查看 API 日志". 普通日志包含脱敏请求信息, HTTP 状态, 耗时, token 用量和校验结果, 不记录正文或凭据.
 
 排查模型正文时可开启"记录调用详情" (`devToolkit.diagnostics.modelApiDetails`, 默认关闭), 再生成或验证连接. 详细日志记录实际提示词和脱敏响应, 可能包含模型复述的代码, 分享前需检查. 开关立即保存并跨重启保留, 排查完后可关闭.
 
 ### 自定义更新源与预设构建参数
 
-状态栏禅道悬停面板底部提供 "检查插件升级", 发现新版本时提示升级 (插件商店版本由 VS Code 自行更新). 插件启动后及每小时自动检查更新 (多个窗口共用节流, 每小时最多请求一次), 也可在设置页或命令面板执行 `Dev Toolkit: Check for Updates`.
+状态栏禅道悬停面板底部提供 "检查插件升级", 发现新版本时提示升级 (插件商店版本由 VS Code 自行更新). 插件启动后及每小时自动检查更新 (多个窗口共用节流, 每小时最多请求一次), 也可在设置页或命令面板执行 `ZenTao Workbench: Check for Updates`.
 
-更新日志位于 Output 的 `Dev Toolkit - Updates`, 显示清单和安装包请求的脱敏地址, 接收字节数, 校验阶段及嵌套网络错误码. 检查更新先读取 `latest.json`, 确认更新后才下载清单指定的 VSIX.
+更新日志位于 Output 的 `ZenTao Workbench - Updates`, 显示清单和安装包请求的脱敏地址, 接收字节数, 校验阶段及嵌套网络错误码. 检查更新先读取 `latest.json`, 确认更新后才下载清单指定的 VSIX.
 
 本地或 CI 打包时可通过环境变量注入自定义默认值:
 

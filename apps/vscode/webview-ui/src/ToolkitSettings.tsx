@@ -36,7 +36,7 @@ export function ToolkitSettings() {
     <main className="toolkit-settings">
       <header className="toolkit-settings-header">
         <div>
-          <h1>Dev Toolkit 设置</h1>
+          <h1>ZenTao Workbench 设置</h1>
           <p className="muted">连接, 同步, 离线存储和 AI 配置</p>
         </div>
         {version?.version && (
@@ -68,7 +68,7 @@ export function ToolkitSettings() {
           </WorkbenchBridgeContext.Provider>
         ) : unavailable ? (
           <p>
-            禅道功能未启用或暂不可用. 请在编辑器设置中启用 Dev Toolkit 的 ZenTao
+            禅道功能未启用或暂不可用. 请在编辑器设置中启用 ZenTao Workbench 的 ZenTao
             功能后重新打开此页面.
           </p>
         ) : (

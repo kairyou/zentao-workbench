@@ -43,9 +43,26 @@ Modern ZenTao PMS workbench for **VS Code** (plus Cursor / Windsurf / Open VSX I
 
 ## Installation
 
-### Prebuilt Packages (GitHub Releases)
+### One-Command Install (Recommended, No Repo Clone Needed)
 
-Download the package for your client from [GitHub Releases](https://github.com/kairyou/zentao-workbench/releases):
+Requires **Node.js >= 20**. Use `npx` to download the latest prebuilt package and install it into your client:
+
+```bash
+# VS Code (also supports --editor cursor / windsurf)
+npx @zentao-workbench/cli install vscode
+
+# Desktop AI Coding Agents
+npx @zentao-workbench/cli install orca
+npx @zentao-workbench/cli install paseo
+npx @zentao-workbench/cli install dsh --profile desktop
+npx @zentao-workbench/cli install opencode
+```
+
+Useful flags: `--version v0.1.0` to pin a version, `--from <local-file>` for offline install, `--base-url <mirror>` for custom mirrors, `--dry-run` to preview.
+
+### Manual Download (GitHub Releases)
+
+Or download the prebuilt asset directly from [GitHub Releases](https://github.com/kairyou/zentao-workbench/releases):
 
 | Client | Release Asset | Install |
 | --- | --- | --- |
@@ -103,10 +120,11 @@ apps/
   vscode/                   VS Code extension (Extension Host + Webview UI)
   desktop/                  Desktop coding-agent plugins (Orca, Paseo, DSH, OpenCode)
 packages/
+  cli/                      @zentao-workbench/cli (zero-dependency npx installer CLI)
   zentao-client/            @zentao-workbench/client (publishable npm SDK)
   reminder-core/            @zentao-workbench/reminder-core (publishable due/reminder rules)
   zentao-workbench/         Shared workbench UI, services, offline/image caches, commit generator
-  vscode-zentao-protocol/   Host <-> Webview protocol types
+  protocol/                 Host <-> Webview protocol types and shared rules
   vscode-core/              Shared VS Code webview utilities
   ai-gateway/               Multi-protocol model API client
   net-kit/                  TLS-aware fetch and bounded response reader

@@ -402,7 +402,7 @@ it("retains draft keys on gateway changes and restores prompt only in the draft"
   fireEvent.mouseDown(protocolInput);
   fireEvent.click(protocolInput);
   await Promise.resolve();
-  fireEvent.click(await screen.findByText("Anthropic - Messages"));
+  fireEvent.click(await screen.findByText("Anthropic Messages"));
   expect(
     (screen.getByPlaceholderText(/API Key|已保存, 留空则继续使用/) as HTMLInputElement).value,
   ).toBe("fake-key");

@@ -34,10 +34,11 @@ jobs:
         run: |
           pnpm --filter @zentao-workbench/client build
           pnpm --filter @zentao-workbench/reminder-core build
+          pnpm --filter @zentao-workbench/cli build
 
       - name: Publish npm packages (OIDC Trusted Publishing)
         run: |
-          for pkg in packages/zentao-client packages/reminder-core; do
+          for pkg in packages/zentao-client packages/reminder-core packages/cli; do
             name="$(node -p "require('./$pkg/package.json').name")"
             version="$(node -p "require('./$pkg/package.json').version")"
             if npm view "${name}@${version}" version >/dev/null 2>&1; then

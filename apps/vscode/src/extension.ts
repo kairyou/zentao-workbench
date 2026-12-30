@@ -15,8 +15,10 @@ export interface DevToolkitExtensionApi {
 
 export function activate(context: vscode.ExtensionContext): DevToolkitExtensionApi {
   context.subscriptions.push(new UpdateController(context));
-  const modelLog = vscode.window.createOutputChannel("Dev Toolkit - Model API", { log: true });
-  const zentaoLog = vscode.window.createOutputChannel("Dev Toolkit - ZenTao API", { log: true });
+  const modelLog = vscode.window.createOutputChannel("ZenTao Workbench - Model API", { log: true });
+  const zentaoLog = vscode.window.createOutputChannel("ZenTao Workbench - ZenTao API", {
+    log: true,
+  });
   context.subscriptions.push(
     modelLog,
     zentaoLog,

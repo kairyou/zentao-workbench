@@ -19,7 +19,7 @@ importers:
         version: 1.96.0
       '@vscode/vsce':
         specifier: 3.9.2
-        version: 3.9.2
+        version: 3.9.2(supports-color@8.1.1)
       concurrently:
         specifier: ^10.0.5
         version: 10.1.0
@@ -43,7 +43,7 @@ importers:
         version: link:../../packages/net-kit
       '@zentao-workbench/protocol':
         specifier: workspace:*
-        version: link:../../packages/vscode-zentao-protocol
+        version: link:../../packages/protocol
       '@zentao-workbench/workbench':
         specifier: workspace:*
         version: link:../../packages/zentao-workbench
@@ -83,10 +83,10 @@ importers:
         version: 0.2.2-rc.5(@deepseek-ai/cordis@4.1.0)
       '@getpaseo/plugin':
         specifier: 0.18.2
-        version: 0.18.2(@getpaseo/client@0.18.2)(@getpaseo/protocol@0.18.2)(react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8))(react@19.2.8)(typescript@7.0.2)(zod@4.6.6)
+        version: 0.18.2(@getpaseo/client@0.18.2)(@getpaseo/protocol@0.18.2)(react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)(supports-color@8.1.1))(react@19.2.8)(typescript@7.0.2)(zod@4.6.6)
       '@opencode/plugin':
         specifier: 2.4.3
-        version: 2.4.3(@opentelemetry/semantic-conventions@1.45.0)(redis@6.4.0(@opentelemetry/api@1.9.0))(solid-js@1.9.17)(vite@7.1.3(@types/node@24.10.13)(sass@1.97.2)(terser@5.51.4)(yaml@2.9.1))
+        version: 2.4.3(@opentelemetry/semantic-conventions@1.45.0)(redis@6.4.0(@opentelemetry/api@1.9.0))(solid-js@1.9.17)(supports-color@8.1.1)(vite@7.1.3(@types/node@24.10.13)(sass@1.97.2)(terser@5.51.4)(yaml@2.9.1))
       '@types/react':
         specifier: 19.2.18
         version: 19.2.18
@@ -104,7 +104,7 @@ importers:
         version: 3.3.1
       react-native:
         specifier: 0.83.6
-        version: 0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)
+        version: 0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)(supports-color@8.1.1)
       sass:
         specifier: 1.97.2
         version: 1.97.2
@@ -128,7 +128,7 @@ importers:
         version: link:../../packages/net-kit
       '@zentao-workbench/protocol':
         specifier: workspace:*
-        version: link:../../packages/vscode-zentao-protocol
+        version: link:../../packages/protocol
       '@zentao-workbench/vscode-core':
         specifier: workspace:*
         version: link:../../packages/vscode-core
@@ -180,7 +180,7 @@ importers:
     dependencies:
       '@zentao-workbench/protocol':
         specifier: workspace:*
-        version: link:../../../packages/vscode-zentao-protocol
+        version: link:../../../packages/protocol
       '@zentao-workbench/vscode-core':
         specifier: workspace:*
         version: link:../../../packages/vscode-core
@@ -235,6 +235,12 @@ importers:
         specifier: 4.1.11
         version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@24.10.13)(jsdom@30.0.1(@noble/hashes@2.5.1))(vite@7.1.3(@types/node@24.10.13)(sass@1.97.2)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/cli:
+    devDependencies:
+      vitest:
+        specifier: 4.1.11
+        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@24.10.13)(jsdom@30.0.1(@noble/hashes@2.5.1))(vite@7.1.3(@types/node@24.10.13)(sass@1.97.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/net-kit:
     dependencies:
       undici:
@@ -247,6 +253,12 @@ importers:
       vitest:
         specifier: 4.1.11
         version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@24.10.13)(jsdom@30.0.1(@noble/hashes@2.5.1))(vite@7.1.3(@types/node@24.10.13)(sass@1.97.2)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/protocol:
+    devDependencies:
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
 
   packages/reminder-core:
     devDependencies:
@@ -265,12 +277,6 @@ importers:
       vitest:
         specifier: 4.1.11
         version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@24.10.13)(jsdom@30.0.1(@noble/hashes@2.5.1))(vite@7.1.3(@types/node@24.10.13)(sass@1.97.2)(terser@5.51.4)(yaml@2.9.1))
-
-  packages/vscode-zentao-protocol:
-    devDependencies:
-      typescript:
-        specifier: 7.0.2
-        version: 7.0.2
 
   packages/zentao-client:
     dependencies:
@@ -301,7 +307,7 @@ importers:
         version: link:../zentao-client
       '@zentao-workbench/protocol':
         specifier: workspace:*
-        version: link:../vscode-zentao-protocol
+        version: link:../protocol
       '@zentao-workbench/reminder-core':
         specifier: workspace:*
         version: link:../reminder-core
@@ -6159,7 +6165,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@getpaseo/plugin@0.18.2(@getpaseo/client@0.18.2)(@getpaseo/protocol@0.18.2)(react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8))(react@19.2.8)(typescript@7.0.2)(zod@4.6.6)':
+  '@getpaseo/plugin@0.18.2(@getpaseo/client@0.18.2)(@getpaseo/protocol@0.18.2)(react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)(supports-color@8.1.1))(react@19.2.8)(typescript@7.0.2)(zod@4.6.6)':
     dependencies:
       '@agentclientprotocol/sdk': 1.9.0(zod@4.6.6)
       '@getpaseo/client': 0.18.2
@@ -6169,7 +6175,7 @@ snapshots:
       use-sync-external-store: 1.7.0(react@19.2.8)
       zod: 4.6.6
     optionalDependencies:
-      react-native: 0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)
+      react-native: 0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)(supports-color@8.1.1)
     transitivePeerDependencies:
       - typescript
 
@@ -6351,7 +6357,7 @@ snapshots:
       npm-package-arg: 13.0.2
       npm-pick-manifest: 11.0.3
       npm-registry-fetch: 19.1.1
-      pacote: 21.5.1
+      pacote: 21.5.1(supports-color@8.1.1)
       parse-conflict-json: 5.0.1
       proc-log: 6.1.0
       proggy: 4.0.0
@@ -6406,7 +6412,7 @@ snapshots:
     dependencies:
       cacache: 20.0.4
       json-parse-even-better-errors: 5.0.0
-      pacote: 21.5.1
+      pacote: 21.5.1(supports-color@8.1.1)
       proc-log: 6.1.0
       semver: 7.8.6
     transitivePeerDependencies:
@@ -6464,14 +6470,14 @@ snapshots:
       effect: 4.1.0
       solid-js: 1.9.17
 
-  '@opencode/plugin@2.4.3(@opentelemetry/semantic-conventions@1.45.0)(redis@6.4.0(@opentelemetry/api@1.9.0))(solid-js@1.9.17)(vite@7.1.3(@types/node@24.10.13)(sass@1.97.2)(terser@5.51.4)(yaml@2.9.1))':
+  '@opencode/plugin@2.4.3(@opentelemetry/semantic-conventions@1.45.0)(redis@6.4.0(@opentelemetry/api@1.9.0))(solid-js@1.9.17)(supports-color@8.1.1)(vite@7.1.3(@types/node@24.10.13)(sass@1.97.2)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@ai-sdk/provider': 3.0.8
       '@opencode/ai': 2.4.3
       '@opencode/client': 2.4.3(effect@4.1.0)(solid-js@1.9.17)
       '@opencode/protocol': 2.4.3
       '@opencode/schema': 2.4.3
-      '@opencode/util': 2.4.3(@opentelemetry/semantic-conventions@1.45.0)(redis@6.4.0(@opentelemetry/api@1.9.0))
+      '@opencode/util': 2.4.3(@opentelemetry/semantic-conventions@1.45.0)(redis@6.4.0(@opentelemetry/api@1.9.0))(supports-color@8.1.1)
       effect: 4.1.0
     optionalDependencies:
       solid-js: 1.9.17
@@ -6494,7 +6500,7 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       effect: 4.1.0
 
-  '@opencode/util@2.4.3(@opentelemetry/semantic-conventions@1.45.0)(redis@6.4.0(@opentelemetry/api@1.9.0))':
+  '@opencode/util@2.4.3(@opentelemetry/semantic-conventions@1.45.0)(redis@6.4.0(@opentelemetry/api@1.9.0))(supports-color@8.1.1)':
     dependencies:
       '@effect/opentelemetry': 4.1.0(@opentelemetry/api-logs@0.219.0)(@opentelemetry/api@1.9.0)(@opentelemetry/resources@2.8.0(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-logs@0.219.0(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-metrics@2.8.0(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-trace-base@2.8.0(@opentelemetry/api@1.9.0))(@opentelemetry/sdk-trace-node@2.8.0(@opentelemetry/api@1.9.0))(@opentelemetry/semantic-conventions@1.45.0)(effect@4.1.0)
       '@effect/platform-node': 4.1.0(effect@4.1.0)(redis@6.4.0(@opentelemetry/api@1.9.0))
@@ -6517,7 +6523,7 @@ snapshots:
       minimatch: 10.2.5
       npm-package-arg: 13.0.2
       open: 11.0.4
-      pacote: 21.5.1
+      pacote: 21.5.1(supports-color@8.1.1)
     transitivePeerDependencies:
       - '@opentelemetry/sdk-trace-web'
       - '@opentelemetry/semantic-conventions'
@@ -6770,12 +6776,12 @@ snapshots:
       nullthrows: 1.1.1
       yargs: 17.7.3
 
-  '@react-native/community-cli-plugin@0.83.6':
+  '@react-native/community-cli-plugin@0.83.6(supports-color@8.1.1)':
     dependencies:
-      '@react-native/dev-middleware': 0.83.6
+      '@react-native/dev-middleware': 0.83.6(supports-color@8.1.1)
       debug: 4.4.3(supports-color@8.1.1)
       invariant: 2.2.4
-      metro: 0.83.8
+      metro: 0.83.8(supports-color@8.1.1)
       metro-config: 0.83.8
       metro-core: 0.83.8
       semver: 7.8.6
@@ -6791,7 +6797,7 @@ snapshots:
       cross-spawn: 7.0.6
       fb-dotslash: 0.5.8
 
-  '@react-native/dev-middleware@0.83.6':
+  '@react-native/dev-middleware@0.83.6(supports-color@8.1.1)':
     dependencies:
       '@isaacs/ttlcache': 1.4.1
       '@react-native/debugger-frontend': 0.83.6
@@ -6816,12 +6822,12 @@ snapshots:
 
   '@react-native/normalize-colors@0.83.6': {}
 
-  '@react-native/virtualized-lists@0.83.6(@types/react@19.2.18)(react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8))(react@19.2.8)':
+  '@react-native/virtualized-lists@0.83.6(@types/react@19.2.18)(react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)(supports-color@8.1.1))(react@19.2.8)':
     dependencies:
       invariant: 2.2.4
       nullthrows: 1.1.1
       react: 19.2.8
-      react-native: 0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)
+      react-native: 0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)(supports-color@8.1.1)
     optionalDependencies:
       '@types/react': 19.2.18
 
@@ -7018,10 +7024,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@sigstore/tuf@4.0.2':
+  '@sigstore/tuf@4.0.2(supports-color@8.1.1)':
     dependencies:
       '@sigstore/protobuf-specs': 0.5.2
-      tuf-js: 4.1.0
+      tuf-js: 4.1.0(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -7607,7 +7613,7 @@ snapshots:
       '@vscode/vsce-sign-win32-arm64': 2.0.8
       '@vscode/vsce-sign-win32-x64': 2.0.8
 
-  '@vscode/vsce@3.9.2':
+  '@vscode/vsce@3.9.2(supports-color@8.1.1)':
     dependencies:
       '@azure/identity': 4.14.1
       '@secretlint/node': 10.2.2
@@ -7630,7 +7636,7 @@ snapshots:
       minimatch: 10.2.6
       parse-semver: 1.1.1
       read: 1.0.7
-      secretlint: 10.2.2
+      secretlint: 10.2.2(supports-color@8.1.1)
       semver: 7.8.6
       tmp: 0.2.7
       typed-rest-client: 1.8.11
@@ -9068,7 +9074,7 @@ snapshots:
       connect: 3.7.0
       flow-enums-runtime: 0.0.6
       jest-validate: 29.7.0
-      metro: 0.83.8
+      metro: 0.83.8(supports-color@8.1.1)
       metro-cache: 0.83.8
       metro-core: 0.83.8
       metro-runtime: 0.83.8
@@ -9155,7 +9161,7 @@ snapshots:
       '@babel/parser': 7.29.21
       '@babel/types': 7.29.20
       flow-enums-runtime: 0.0.6
-      metro: 0.83.8
+      metro: 0.83.8(supports-color@8.1.1)
       metro-babel-transformer: 0.83.8
       metro-cache: 0.83.8
       metro-cache-key: 0.83.8
@@ -9168,7 +9174,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  metro@0.83.8:
+  metro@0.83.8(supports-color@8.1.1):
     dependencies:
       '@babel/code-frame': 7.29.20
       '@babel/core': 7.29.21
@@ -9513,7 +9519,7 @@ snapshots:
 
   package-json-from-dist@1.0.1: {}
 
-  pacote@21.5.1:
+  pacote@21.5.1(supports-color@8.1.1):
     dependencies:
       '@gar/promise-retry': 1.0.3
       '@npmcli/git': 7.0.2
@@ -9529,7 +9535,7 @@ snapshots:
       npm-pick-manifest: 11.0.3
       npm-registry-fetch: 19.1.1
       proc-log: 6.1.0
-      sigstore: 4.1.1
+      sigstore: 4.1.1(supports-color@8.1.1)
       ssri: 13.0.1
       tar: 7.5.24
     transitivePeerDependencies:
@@ -9824,16 +9830,16 @@ snapshots:
 
   react-is@18.3.1: {}
 
-  react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8):
+  react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)(supports-color@8.1.1):
     dependencies:
       '@jest/create-cache-key-function': 29.7.0
       '@react-native/assets-registry': 0.83.6
       '@react-native/codegen': 0.83.6(@babel/core@7.29.21)
-      '@react-native/community-cli-plugin': 0.83.6
+      '@react-native/community-cli-plugin': 0.83.6(supports-color@8.1.1)
       '@react-native/gradle-plugin': 0.83.6
       '@react-native/js-polyfills': 0.83.6
       '@react-native/normalize-colors': 0.83.6
-      '@react-native/virtualized-lists': 0.83.6(@types/react@19.2.18)(react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8))(react@19.2.8)
+      '@react-native/virtualized-lists': 0.83.6(@types/react@19.2.18)(react-native@0.83.6(@babel/core@7.29.21)(@types/react@19.2.18)(react@19.2.8)(supports-color@8.1.1))(react@19.2.8)
       abort-controller: 3.0.0
       anser: 1.4.10
       ansi-regex: 5.0.1
@@ -10024,7 +10030,7 @@ snapshots:
 
   scheduler@0.27.0: {}
 
-  secretlint@10.2.2:
+  secretlint@10.2.2(supports-color@8.1.1):
     dependencies:
       '@secretlint/config-creator': 10.2.2
       '@secretlint/formatter': 10.2.2
@@ -10134,13 +10140,13 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
-  sigstore@4.1.1:
+  sigstore@4.1.1(supports-color@8.1.1):
     dependencies:
       '@sigstore/bundle': 4.0.0
       '@sigstore/core': 3.2.1
       '@sigstore/protobuf-specs': 0.5.2
       '@sigstore/sign': 4.1.1
-      '@sigstore/tuf': 4.0.2
+      '@sigstore/tuf': 4.0.2(supports-color@8.1.1)
       '@sigstore/verify': 3.1.1
     transitivePeerDependencies:
       - supports-color
@@ -10456,7 +10462,7 @@ snapshots:
     dependencies:
       tslib: 1.14.1
 
-  tuf-js@4.1.0:
+  tuf-js@4.1.0(supports-color@8.1.1):
     dependencies:
       '@tufjs/models': 4.1.0
       debug: 4.4.3(supports-color@8.1.1)

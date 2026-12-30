@@ -41,7 +41,7 @@ export class UpdateController implements vscode.Disposable {
     private readonly context: vscode.ExtensionContext,
     private readonly feed = UPDATE_FEED,
   ) {
-    this.log = vscode.window.createOutputChannel("Dev Toolkit - Updates", { log: true });
+    this.log = vscode.window.createOutputChannel("ZenTao Workbench - Updates", { log: true });
     this.subscriptions.push(
       this.log,
       // The status bar hover passes { source: "hover" }: its answers then use a centered modal,
@@ -268,7 +268,7 @@ export class UpdateController implements vscode.Disposable {
     await vscode.window.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
-        title: "正在更新 Dev Toolkit",
+        title: "正在更新 ZenTao Workbench",
         cancellable: true,
       },
       async (_progress, token) => {

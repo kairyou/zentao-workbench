@@ -44,7 +44,7 @@
 | 包 | 作用 |
 | --- | --- |
 | `zentao-client` | 禅道 REST v2/v1 和旧版 `*.json` 路由的探测, 归一化, 写表单 |
-| `vscode-zentao-protocol` | Host 与 Webview 之间的消息和视图状态约定 |
+| `protocol` | Host 与 Webview 之间的消息和视图状态约定 |
 | `vscode-core` | Webview HTML 和 CSP, 主题, 消息通道 |
 | `reminder-core` | 截止日期规则, 关注项汇总, 不重叠的调度器 |
 | `ai-gateway` | 三种模型协议的请求和响应解析 |

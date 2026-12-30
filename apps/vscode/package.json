@@ -1,7 +1,7 @@
 {
   "name": "zentao-workbench",
   "displayName": "ZenTao Workbench",
-  "icon": "media/dev-toolkit.png",
+  "icon": "media/zentao-workbench.png",
   "description": "ZenTao PMS workbench for tasks, bugs, stories, reminders, agent handoff, and AI commit messages.",
   "version": "0.1.0",
   "license": "MIT",
@@ -64,50 +64,50 @@
       },
       {
         "command": "devToolkit.captureNextModelRequest",
-        "title": "Dev Toolkit: Capture Next Model API Request"
+        "title": "ZenTao Workbench: Capture Next Model API Request"
       },
       {
         "command": "devToolkit.showModelApiLog",
-        "title": "Dev Toolkit: Show Model API Output"
+        "title": "ZenTao Workbench: Show Model API Output"
       },
       {
         "command": "zentao.showZenTaoApiLog",
-        "title": "Dev Toolkit: Show ZenTao API Output"
+        "title": "ZenTao Workbench: Show ZenTao API Output"
       },
       {
         "command": "devToolkit.commitMessage.generate",
-        "title": "Dev Toolkit - Generate Commit Message",
+        "title": "ZenTao Workbench - Generate Commit Message",
         "icon": "$(sparkle)"
       },
       {
         "command": "devToolkit.commitMessage.stop",
-        "title": "Dev Toolkit - Stop Generating Commit Message",
+        "title": "ZenTao Workbench - Stop Generating Commit Message",
         "icon": "$(debug-stop)"
       },
       {
         "command": "devToolkit.commitMessage.configure",
-        "title": "Dev Toolkit: Configure Commit Generation",
+        "title": "ZenTao Workbench: Configure Commit Generation",
         "icon": "$(gear)"
       },
       {
         "command": "devToolkit.commitMessage.setApiKey",
-        "title": "Dev Toolkit: Set Commit Message API Key"
+        "title": "ZenTao Workbench: Set Commit Message API Key"
       },
       {
         "command": "devToolkit.commitMessage.clearApiKey",
-        "title": "Dev Toolkit: Clear Commit Message API Key"
+        "title": "ZenTao Workbench: Clear Commit Message API Key"
       },
       {
         "command": "devToolkit.commitMessage.editPrompt",
-        "title": "Dev Toolkit: Edit Commit Message Prompt"
+        "title": "ZenTao Workbench: Edit Commit Message Prompt"
       },
       {
         "command": "devToolkit.commitMessage.resetPrompt",
-        "title": "Dev Toolkit: Reset Commit Message Prompt"
+        "title": "ZenTao Workbench: Reset Commit Message Prompt"
       },
       {
         "command": "devToolkit.commitMessage.resetWorkItemPicker",
-        "title": "Dev Toolkit: 恢复提交关联询问"
+        "title": "ZenTao Workbench: 恢复提交关联询问"
       },
       {
         "command": "zentao.refresh",
@@ -141,12 +141,12 @@
       },
       {
         "command": "devToolkit.settings",
-        "title": "Dev Toolkit Settings",
+        "title": "ZenTao Workbench Settings",
         "icon": "$(gear)"
       },
       {
         "command": "devToolkit.checkForUpdates",
-        "title": "Dev Toolkit: Check for Updates"
+        "title": "ZenTao Workbench: Check for Updates"
       }
     ],
     "menus": {
@@ -243,7 +243,7 @@
       ]
     },
     "configuration": {
-      "title": "Dev Toolkit",
+      "title": "ZenTao Workbench",
       "properties": {
         "devToolkit.features.zentao": {
           "type": "boolean",
@@ -287,13 +287,13 @@
           "type": "string",
           "default": "",
           "scope": "application",
-          "description": "高级手动配置. 推荐点击侧栏或 SCM 标题栏的 Dev Toolkit 齿轮, 在配置页统一编辑并验证. OpenAI 协议通常以 /v1 结尾; Anthropic 可填写根地址或 /v1. 暂存 diff 将发送到此网关."
+          "description": "高级手动配置. 推荐点击侧栏或 SCM 标题栏的 ZenTao Workbench 齿轮, 在配置页统一编辑并验证. OpenAI 协议通常以 /v1 结尾; Anthropic 可填写根地址或 /v1. 暂存 diff 将发送到此网关."
         },
         "devToolkit.commitMessage.model": {
           "type": "string",
           "default": "",
           "scope": "application",
-          "description": "高级手动配置. 推荐在 Dev Toolkit 网关配置页获取并搜索模型; 此处仅支持手动填写模型 ID."
+          "description": "高级手动配置. 推荐在 ZenTao Workbench 网关配置页获取并搜索模型; 此处仅支持手动填写模型 ID."
         },
         "devToolkit.commitMessage.modelField": {
           "type": "string",
@@ -315,7 +315,7 @@
             "OpenAI - Responses",
             "Anthropic - Messages"
           ],
-          "description": "高级手动配置. 推荐在 Dev Toolkit 网关配置页选择协议并验证. 不自动切换或重试其他协议."
+          "description": "高级手动配置. 推荐在 ZenTao Workbench 网关配置页选择协议并验证. 不自动切换或重试其他协议."
         },
         "devToolkit.commitMessage.maxInputKB": {
           "type": "integer",
@@ -330,7 +330,7 @@
           "default": "",
           "scope": "application",
           "editPresentation": "multilineText",
-          "description": "高级手动配置, 支持多行. 推荐在 Dev Toolkit 网关配置页编辑或恢复默认. 留空使用基于 at-commit 的默认中文规则."
+          "description": "高级手动配置, 支持多行. 推荐在 ZenTao Workbench 网关配置页编辑或恢复默认. 留空使用基于 at-commit 的默认中文规则."
         },
         "devToolkit.commitMessage.workItemPrompt": {
           "type": "string",

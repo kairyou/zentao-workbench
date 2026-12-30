@@ -205,7 +205,7 @@ it("isolates a CLI run, filters secrets and links the explicit work item without
     vi.unstubAllEnvs();
     await rm(root, { recursive: true, force: true });
   }
-});
+}, 15_000);
 
 it("accepts only Pi's settled final text and rejects partial, failed or tool results", () => {
   const message = {

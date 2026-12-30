@@ -39,7 +39,7 @@ export async function run(): Promise<void> {
   await featureConfig.update("zentao", true, vscode.ConfigurationTarget.Global);
   await featureConfig.update("commitMessage", true, vscode.ConfigurationTarget.Global);
   const mocha = new Mocha({ color: true, ui: "tdd", timeout: 20_000 });
-  const extensionSuite = Mocha.Suite.create(mocha.suite, "Dev Toolkit extension");
+  const extensionSuite = Mocha.Suite.create(mocha.suite, "ZenTao Workbench extension");
 
   extensionSuite.addTest(
     new Mocha.Test("initializes component colors before client scripts execute", async () => {
@@ -359,7 +359,7 @@ export async function run(): Promise<void> {
       const findSettings = () =>
         vscode.window.tabGroups.all
           .flatMap((group) => group.tabs)
-          .filter((tab) => tab.label === "Dev Toolkit 设置");
+          .filter((tab) => tab.label === "ZenTao Workbench 设置");
       const deadline = Date.now() + 5000;
       while (!findSettings().length && Date.now() < deadline)
         await new Promise((resolve) => setTimeout(resolve, 20));

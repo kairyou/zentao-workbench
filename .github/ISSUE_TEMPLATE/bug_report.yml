@@ -1,0 +1,44 @@
+name: Bug Report
+description: Report a bug in the VS Code extension, desktop plugins, or npm SDKs.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected Client / Package
+      options:
+        - VS Code Extension (zentao-workbench.vsix)
+        - Orca Plugin
+        - Paseo Plugin
+        - DSH / DataElement Desktop Plugin
+        - OpenCode Desktop Plugin
+        - "@zentao-workbench/client (npm)"
+        - "@zentao-workbench/reminder-core (npm)"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version & Environment
+      placeholder: "e.g., v0.1.0, VS Code 1.98 / Orca 1.4.274, Windows 11 / macOS 15"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized Logs (Optional)
+      description: Paste relevant Output channel logs. Remove all passwords, tokens, cookies, and private URLs.
+      render: text

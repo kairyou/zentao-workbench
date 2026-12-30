@@ -43,9 +43,26 @@
 
 ## 安装使用
 
-### 下载预构建包 (GitHub Releases)
+### 一键安装 (推荐, 无需克隆仓库)
 
-前往 [GitHub Releases](https://github.com/kairyou/zentao-workbench/releases) 下载对应客户端的压缩包或安装包:
+需要 **Node.js >= 20**, 直接使用 `npx` 下载最新预构建包并自动安装到对应客户端:
+
+```bash
+# VS Code (支持 --editor cursor / windsurf)
+npx @zentao-workbench/cli install vscode
+
+# 桌面 AI Coding Agent 客户端
+npx @zentao-workbench/cli install orca
+npx @zentao-workbench/cli install paseo
+npx @zentao-workbench/cli install dsh --profile desktop
+npx @zentao-workbench/cli install opencode
+```
+
+常用参数: `--version v0.1.0` 指定版本, `--from <本地压缩包>` 离线安装, `--base-url <镜像地址>` 指定镜像源, `--dry-run` 预览步骤.
+
+### 手动下载预构建包 (GitHub Releases)
+
+也可以直接前往 [GitHub Releases](https://github.com/kairyou/zentao-workbench/releases) 下载对应客户端的安装包:
 
 | 客户端 | 发布产物 | 安装方式 |
 | --- | --- | --- |
@@ -105,10 +122,11 @@ apps/
   vscode/                   VS Code 扩展 (Extension Host + Webview UI)
   desktop/                  桌面 Coding Agent 插件 (Orca, Paseo, DSH, OpenCode)
 packages/
+  cli/                      @zentao-workbench/cli (零依赖 npx 一键安装器)
   zentao-client/            @zentao-workbench/client (独立发布的禅道 API SDK)
   reminder-core/            @zentao-workbench/reminder-core (独立发布的到期提醒规则库)
   zentao-workbench/         跨端复用的工作台 UI, 服务层, 离线/图片缓存与提交生成器
-  vscode-zentao-protocol/   Host <-> Webview 通信协议类型
+  protocol/                 Host <-> Webview 通信协议类型与共享规则
   vscode-core/              VS Code Webview 公共工具
   ai-gateway/               多协议模型 API 客户端
   net-kit/                  支持自定义 TLS 的安全请求与有界读取工具

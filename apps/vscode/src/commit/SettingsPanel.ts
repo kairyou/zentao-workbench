@@ -5,14 +5,18 @@ import {
 import { commitCliChoices } from "@zentao-workbench/workbench/commit-cli-registry";
 import { discoverCommitCatalog } from "@zentao-workbench/workbench/commit-discovery";
 import { parseCommitSettings } from "@zentao-workbench/workbench/commit-generation";
+import { inputKilobytes } from "@zentao-workbench/workbench/commit-input";
+import {
+  DEFAULT_COMMIT_PROMPT,
+  DEFAULT_WORK_ITEM_PROMPT,
+  validPrompt,
+} from "@zentao-workbench/workbench/commit-prompt";
 import * as vscode from "vscode";
 import { MODEL_DETAILS_SETTING } from "../diagnostics";
 import { gatewayFetch, NETWORK_SETTING } from "../network";
 import { UPDATE_FEED } from "../UpdateController";
 import { type GatewayConfig, generateMessage, normalizeBaseUrl } from "./gateway";
-import { inputKilobytes } from "./input";
 import { listModels, normalizeModelField } from "./models";
-import { DEFAULT_COMMIT_PROMPT, DEFAULT_WORK_ITEM_PROMPT, validPrompt } from "./prompt";
 
 const section = "devToolkit.commitMessage";
 export interface SettingsBridge {
@@ -68,7 +72,7 @@ export class SettingsPanel implements vscode.Disposable {
     }
     const panel = vscode.window.createWebviewPanel(
       "devToolkit.commitSettings",
-      "Dev Toolkit 设置",
+      "ZenTao Workbench 设置",
       vscode.ViewColumn.One,
       {
         enableScripts: true,
@@ -107,7 +111,7 @@ export class SettingsPanel implements vscode.Disposable {
         ? `http://127.0.0.1:${process.env.DEV_TOOLKIT_WEBVIEW_PORT}`
         : undefined,
       themeKind: themeKindFromColorTheme(vscode.window.activeColorTheme),
-      title: "Dev Toolkit 设置",
+      title: "ZenTao Workbench 设置",
       lang: "zh-CN",
     });
     if (this.panel === panel)

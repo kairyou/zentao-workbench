@@ -1,6 +1,6 @@
+import type { CommitWorkItemSource } from "@zentao-workbench/workbench/commit-work-items";
 import * as vscode from "vscode";
 import type { ResolveAfterCommitSource } from "./commit/ResolveAfterCommit";
-import type { CommitWorkItemSource } from "./commit/workItemSource";
 import { apiLog } from "./diagnostics";
 import { NETWORK_SETTING } from "./network";
 import { ZenTaoViewProvider } from "./ZenTaoViewProvider";
@@ -46,7 +46,7 @@ export class ToolkitModules implements vscode.Disposable, vscode.WebviewViewProv
           if (name === "zentao.refresh")
             apiLog("ZenTao API", "info", "[refresh] skipped: ZenTao feature disabled");
           await vscode.window.showInformationMessage(
-            "ZenTao 功能已关闭, 可在 Dev Toolkit 设置中开启",
+            "ZenTao 功能已关闭, 可在 ZenTao Workbench 设置中开启",
           );
           return;
         }
@@ -103,7 +103,7 @@ export class ToolkitModules implements vscode.Disposable, vscode.WebviewViewProv
           await provider.resolveWebviewView(this.view);
       })
       .catch(() =>
-        vscode.window.showErrorMessage("ZenTao 视图初始化失败, 其他 Dev Toolkit 功能仍可使用"),
+        vscode.window.showErrorMessage("ZenTao 视图初始化失败, 其他 ZenTao Workbench 功能仍可使用"),
       );
   }
   private ensureProvider(): Promise<ZenTaoViewProvider | undefined> {
@@ -124,7 +124,9 @@ export class ToolkitModules implements vscode.Disposable, vscode.WebviewViewProv
       .catch(() => {
         if (!this.disposed && generation === this.generation) {
           this.pending = undefined;
-          void vscode.window.showErrorMessage("ZenTao 初始化失败, 其他 Dev Toolkit 功能仍可使用");
+          void vscode.window.showErrorMessage(
+            "ZenTao 初始化失败, 其他 ZenTao Workbench 功能仍可使用",
+          );
         }
         return undefined;
       });

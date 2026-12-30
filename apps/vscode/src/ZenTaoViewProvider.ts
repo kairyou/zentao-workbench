@@ -29,6 +29,8 @@ import {
   themeKindFromColorTheme,
   WebviewChannel,
 } from "@zentao-workbench/vscode-core/extension";
+import type { CommitWorkItem } from "@zentao-workbench/workbench/commit-prompt";
+import type { CommitWorkItemSource } from "@zentao-workbench/workbench/commit-work-items";
 import {
   ActionDraftStore,
   agentTemplateError,
@@ -47,8 +49,6 @@ import {
   WorkItemBrowseController,
 } from "@zentao-workbench/workbench/service";
 import * as vscode from "vscode";
-import type { CommitWorkItem } from "./commit/prompt";
-import type { CommitWorkItemSource } from "./commit/workItemSource";
 import { currentWorkItem, recentWorkItems, rememberCurrentWorkItem } from "./currentWorkItem";
 import { apiLog } from "./diagnostics";
 import { memberSearchText, pickWorkMember } from "./MemberPicker";

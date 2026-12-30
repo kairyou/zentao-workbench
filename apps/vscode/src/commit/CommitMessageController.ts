@@ -1,18 +1,8 @@
 import { createHash } from "node:crypto";
 import { commitCliAdapter } from "@zentao-workbench/workbench/commit-cli-registry";
 import { parseCommitSettings } from "@zentao-workbench/workbench/commit-generation";
+import { inputKilobytes, prepareCommitInput } from "@zentao-workbench/workbench/commit-input";
 import { validateCommitOutput } from "@zentao-workbench/workbench/commit-output";
-import * as vscode from "vscode";
-import { apiLog } from "../diagnostics";
-import { gatewayFetch, NETWORK_SETTING } from "../network";
-import {
-  type GatewayConfig,
-  generateMessage,
-  normalizeBaseUrl,
-  RetryableCommitMessageError,
-} from "./gateway";
-import { type CommitRepository, generateIntoInput, readStagedDiff, selectRepository } from "./git";
-import { inputKilobytes, prepareCommitInput } from "./input";
 import {
   type CommitWorkItem,
   DEFAULT_COMMIT_PROMPT,
@@ -20,8 +10,7 @@ import {
   parseCommitWorkItem,
   validCommitTitle,
   validPrompt,
-} from "./prompt";
-import { type SettingsBridge, SettingsPanel } from "./SettingsPanel";
+} from "@zentao-workbench/workbench/commit-prompt";
 import {
   arrangeCandidates,
   CANDIDATE_GROUP_LABELS,
@@ -33,7 +22,18 @@ import {
   typedReference,
   WORK_ITEM_SOURCE_LABELS,
   type WorkItemSource,
-} from "./workItemSource";
+} from "@zentao-workbench/workbench/commit-work-items";
+import * as vscode from "vscode";
+import { apiLog } from "../diagnostics";
+import { gatewayFetch, NETWORK_SETTING } from "../network";
+import {
+  type GatewayConfig,
+  generateMessage,
+  normalizeBaseUrl,
+  RetryableCommitMessageError,
+} from "./gateway";
+import { type CommitRepository, generateIntoInput, readStagedDiff, selectRepository } from "./git";
+import { type SettingsBridge, SettingsPanel } from "./SettingsPanel";
 
 const SECTION = "devToolkit.commitMessage";
 const enabled = () =>
@@ -144,7 +144,7 @@ export class CommitMessageController implements vscode.Disposable {
       vscode.commands.registerCommand(`${SECTION}.${name}`, async (...args: unknown[]) => {
         if (!enabled()) {
           void vscode.window.showInformationMessage(
-            "Commit Message 功能已关闭, 可在 Dev Toolkit 设置中开启",
+            "Commit Message 功能已关闭, 可在 ZenTao Workbench 设置中开启",
           );
           return;
         }

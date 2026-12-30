@@ -1,6 +1,6 @@
+import { workItemsFromInput } from "@zentao-workbench/workbench/commit-work-items";
 import * as vscode from "vscode";
 import type { CommitRepository } from "./git";
-import { workItemsFromInput } from "./workItemSource";
 
 const SETTING_SECTION = "devToolkit.commitMessage";
 const SETTING = "offerResolveBug";

@@ -1,6 +1,6 @@
+import { prepareCommitInput } from "@zentao-workbench/workbench/commit-input";
+import { validCommitTitle } from "@zentao-workbench/workbench/commit-prompt";
 import { expect, it } from "vitest";
-import { prepareCommitInput } from "./input";
-import { validCommitTitle } from "./prompt";
 
 const source =
   "diff --git a/src/app.ts b/src/app.ts\n--- a/src/app.ts\n+++ b/src/app.ts\n@@ -1 +1 @@\n-old\n+new\n";

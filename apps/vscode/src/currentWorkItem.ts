@@ -1,6 +1,6 @@
 import type { ConnectionProfile } from "@zentao-workbench/protocol";
+import type { CommitWorkItem } from "@zentao-workbench/workbench/commit-prompt";
 import type { Memento } from "vscode";
-import type { CommitWorkItem } from "./commit/prompt";
 
 /**
  * Tasks and Bugs the user recently worked on in this workspace: picked one for
