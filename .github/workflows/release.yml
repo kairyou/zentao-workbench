@@ -38,6 +38,7 @@ jobs:
           pnpm --filter @zentao-workbench/client build
           pnpm --filter @zentao-workbench/reminder-core build
           pnpm --filter @zentao-workbench/cli build
+          pnpm --filter @zentao-workbench/mcp build
 
       - name: Package VS Code extension and desktop plugins
         run: |
@@ -47,7 +48,7 @@ jobs:
 
       - name: Publish npm packages (OIDC Trusted Publishing)
         run: |
-          for pkg in packages/zentao-client packages/reminder-core packages/cli; do
+          for pkg in packages/zentao-client packages/reminder-core packages/cli packages/mcp; do
             name="$(node -p "require('./$pkg/package.json').name")"
             version="$(node -p "require('./$pkg/package.json').version")"
             if npm view "${name}@${version}" version >/dev/null 2>&1; then

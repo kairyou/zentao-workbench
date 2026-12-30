@@ -1,0 +1,66 @@
+{
+  "name": "@zentao-workbench/mcp",
+  "version": "0.1.4",
+  "description": "Model Context Protocol (MCP) server for ZenTao PMS (ZenTao 12 ~ 22) — tasks, bugs, stories, work hours, and safe lifecycle transitions for AI coding agents.",
+  "license": "MIT",
+  "homepage": "https://github.com/kairyou/zentao-workbench#readme",
+  "bugs": {
+    "url": "https://github.com/kairyou/zentao-workbench/issues"
+  },
+  "keywords": [
+    "zentao",
+    "zentaopms",
+    "禅道",
+    "mcp",
+    "model-context-protocol",
+    "ai-agent",
+    "claude-code",
+    "cursor",
+    "codex",
+    "opencode"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kairyou/zentao-workbench.git",
+    "directory": "packages/mcp"
+  },
+  "type": "module",
+  "bin": {
+    "zentao-mcp": "./dist/cli.js"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@zentao-workbench/client": "workspace:*",
+    "@zentao-workbench/reminder-core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "4.1.11"
+  }
+}

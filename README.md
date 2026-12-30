@@ -82,6 +82,28 @@ npx @zentao-workbench/cli install vscode
 | **DSH / DataElement Desktop** | `zentao-workbench-dsh.tar.gz` | 解压到目录后运行 `dsh plugin --profile desktop add file:<目录>`, 或在桌面插件页导入该目录 |
 | **OpenCode Desktop** (v2.4.3) | `zentao-workbench-opencode.tar.gz` | 解压到目录后将其 `file://` URL 加入全局 `opencode.json` / `opencode.jsonc` 的 `plugins` 数组 |
 
+### MCP Server (Claude Code / Cursor / Codex / OpenCode)
+
+不想安装桌面插件, 也可以直接通过标准 MCP 协议把禅道接入任意 AI Coding Agent (支持任务/Bug/需求查询, 评论备注, 报工时与需确认的状态流转; 如需只读模式可传 `--read-only` 或 `ZENTAO_READ_ONLY=1`):
+
+```bash
+# 1. 本地登录一次 (保存至 ~/.zentao-workbench/mcp.json, 客户端配置无需明文密码)
+npx -y @zentao-workbench/mcp login
+```
+
+```json
+{
+  "mcpServers": {
+    "zentao": {
+      "command": "npx",
+      "args": ["-y", "@zentao-workbench/mcp"]
+    }
+  }
+}
+```
+
+也支持通过 `ZENTAO_URL` / `ZENTAO_ACCOUNT` / `ZENTAO_PASSWORD` 环境变量覆盖配置, 完整工具列表与安全策略见 [@zentao-workbench/mcp](packages/mcp/README.md).
+
 ### 单独使用 npm SDK
 
 如果你的服务端工具或脚本只需要调用禅道接口或到期提醒规则, 可以直接安装独立发布的 npm 包:
@@ -101,6 +123,7 @@ apps/
   desktop/                  桌面 Coding Agent 插件 (Orca, Paseo, DSH, OpenCode)
 packages/
   cli/                      @zentao-workbench/cli (零依赖 npx 一键安装器)
+  mcp/                      @zentao-workbench/mcp (标准 MCP Server, 读写+终态确认保护)
   zentao-client/            @zentao-workbench/client (独立发布的禅道 API SDK)
   reminder-core/            @zentao-workbench/reminder-core (独立发布的到期提醒规则库)
   zentao-workbench/         跨端复用的工作台 UI, 服务层, 离线/图片缓存与提交生成器

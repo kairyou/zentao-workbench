@@ -18,4 +18,4 @@ Keep VS Code integration in `apps/vscode/` and desktop coding-agent integration 
 
 - App changes: run the affected app's `test` and `typecheck`, then `pnpm check`.
 - Shared changes (`packages/*`, root manifest, lockfile, TypeScript or Biome config): run workspace `pnpm typecheck`, `pnpm test`, and `pnpm check`.
-- Before publishing npm packages (`@zentao-workbench/client`, `@zentao-workbench/reminder-core`), run `pnpm build` and verify `dist/` outputs.
+- Before publishing npm packages (`@zentao-workbench/client`, `@zentao-workbench/reminder-core`, `@zentao-workbench/cli`, `@zentao-workbench/mcp`), run `pnpm build` and verify `dist/` outputs.

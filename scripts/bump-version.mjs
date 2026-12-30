@@ -11,6 +11,7 @@ const MANIFESTS = [
   "apps/desktop/src/hosts/dsh/package.json",
   "apps/desktop/src/hosts/opencode/package.json",
   "packages/cli/package.json",
+  "packages/mcp/package.json",
   "packages/zentao-client/package.json",
   "packages/reminder-core/package.json",
 ];

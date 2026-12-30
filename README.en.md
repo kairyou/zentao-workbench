@@ -82,6 +82,28 @@ Or download the prebuilt asset directly from [GitHub Releases](https://github.co
 | **DSH / DataElement Desktop** | `zentao-workbench-dsh.tar.gz` | Extract and run `dsh plugin --profile desktop add file:<dir>`, or import in the desktop UI |
 | **OpenCode Desktop** (v2.4.3) | `zentao-workbench-opencode.tar.gz` | Extract and add its `file://` URL to `plugins` in global `opencode.json` / `opencode.jsonc` |
 
+### MCP Server (Claude Code / Cursor / Codex / OpenCode)
+
+Connect ZenTao directly to any MCP-compatible coding agent via stdio (supports querying tasks/bugs/stories, comments, work hours, and confirmed lifecycle transitions; pass `--read-only` or `ZENTAO_READ_ONLY=1` for read-only mode):
+
+```bash
+# 1. Sign in once locally (saved to ~/.zentao-workbench/mcp.json, no plaintext password in mcp.json)
+npx -y @zentao-workbench/mcp login
+```
+
+```json
+{
+  "mcpServers": {
+    "zentao": {
+      "command": "npx",
+      "args": ["-y", "@zentao-workbench/mcp"]
+    }
+  }
+}
+```
+
+Environment variables (`ZENTAO_URL`, `ZENTAO_ACCOUNT`, `ZENTAO_PASSWORD`) are also supported and override saved credentials. See [@zentao-workbench/mcp](packages/mcp/README.md) for the full tool list, resources, prompts, and safety rules.
+
 ### Standalone npm SDKs
 
 ```bash
@@ -99,6 +121,7 @@ apps/
   desktop/                  Desktop coding-agent plugins (Orca, Paseo, DSH, OpenCode)
 packages/
   cli/                      @zentao-workbench/cli (zero-dependency npx installer CLI)
+  mcp/                      @zentao-workbench/mcp (Model Context Protocol server with confirmed lifecycle guards)
   zentao-client/            @zentao-workbench/client (publishable npm SDK)
   reminder-core/            @zentao-workbench/reminder-core (publishable due/reminder rules)
   zentao-workbench/         Shared workbench UI, services, offline/image caches, commit generator
