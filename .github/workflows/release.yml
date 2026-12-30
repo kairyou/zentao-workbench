@@ -36,6 +36,12 @@ jobs:
           pnpm --filter @zentao-workbench/reminder-core build
           pnpm --filter @zentao-workbench/cli build
 
+      - name: Package VS Code extension and desktop plugins
+        run: |
+          pnpm package:vscode
+          pnpm --filter @zentao-workbench/desktop release
+          pnpm --filter @zentao-workbench/cli stage-assets
+
       - name: Publish npm packages (OIDC Trusted Publishing)
         run: |
           for pkg in packages/zentao-client packages/reminder-core packages/cli; do
@@ -47,11 +53,6 @@ jobs:
               pnpm --dir "$pkg" publish --no-git-checks
             fi
           done
-
-      - name: Package VS Code extension and desktop plugin
-        run: |
-          pnpm package:vscode
-          pnpm --filter @zentao-workbench/desktop release
 
       - name: Publish VS Code Marketplace
         if: ${{ env.VSCE_PAT != '' }}

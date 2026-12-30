@@ -1,9 +1,15 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { buildHostCommand, installClient, parseCliArgs, resolveDownloadUrl } from "./index.js";
+import {
+  buildHostCommand,
+  installClient,
+  parseCliArgs,
+  resolveDownloadUrl,
+  resolvePackageSource,
+} from "./index.js";
 import { registerOpenCodePlugin } from "./opencode.js";
 import { extractTarGz, parseTarGz, sanitizeArchivePath } from "./tar.js";
 
@@ -122,6 +128,51 @@ describe("OpenCode offline install", () => {
 
       const second = await registerOpenCodePlugin(targetDir, configPath);
       expect(second.updated).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("uses bundled asset by default without network, and respects --version/--base-url overrides", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "zentao-cli-bundled-"));
+    try {
+      const bundledDir = join(dir, "assets");
+      const targetDir = join(dir, "installed");
+      const configPath = join(dir, "opencode.json");
+      await mkdir(bundledDir, { recursive: true });
+      const bundledArchive = join(bundledDir, "zentao-workbench-opencode.tar.gz");
+      await writeFile(
+        bundledArchive,
+        makeTarGz([{ path: "package.json", content: '{"name":"zentao-workbench"}' }]),
+      );
+
+      expect(resolvePackageSource({ client: "opencode", bundledDir })).toEqual({
+        kind: "bundled",
+        location: bundledArchive,
+      });
+      expect(resolvePackageSource({ client: "opencode", bundledDir, version: "0.1.0" })).toEqual({
+        kind: "remote",
+        location:
+          "https://github.com/kairyou/zentao-workbench/releases/download/v0.1.0/zentao-workbench-opencode.tar.gz",
+      });
+      expect(
+        resolvePackageSource({
+          client: "opencode",
+          bundledDir,
+          baseUrl: "https://mirror.example/files",
+        }),
+      ).toEqual({
+        kind: "remote",
+        location: "https://mirror.example/files/zentao-workbench-opencode.tar.gz",
+      });
+
+      const logs: string[] = [];
+      const result = await installClient(
+        { client: "opencode", bundledDir, dir: targetDir, config: configPath },
+        (line) => logs.push(line),
+      );
+      expect(result.source).toBe(bundledArchive);
+      expect(logs[0]).toContain("bundled:");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

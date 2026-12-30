@@ -3,6 +3,7 @@ dist/
 coverage/
 .vscode-test/
 .scratch/
+packages/cli/assets/
 *.log
 *.vsix
 

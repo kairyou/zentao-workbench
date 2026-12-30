@@ -43,9 +43,9 @@ Modern ZenTao PMS workbench for **VS Code** (plus Cursor / Windsurf / Open VSX I
 
 ## Installation
 
-### One-Command Install (Recommended, No Repo Clone Needed)
+### One-Command Install (Recommended, No Repo Clone or GitHub Download Needed)
 
-Requires **Node.js >= 20**. Use `npx` to download the latest prebuilt package and install it into your client:
+Requires **Node.js >= 20**. `@zentao-workbench/cli` bundles all 5 prebuilt plugin packages (~5 MB total) directly in npm (works seamlessly via npm mirrors too):
 
 ```bash
 # VS Code (also supports --editor cursor / windsurf)

@@ -1,8 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { registerOpenCodePlugin } from "./opencode.js";
 import { extractTarGz } from "./tar.js";
 
@@ -20,10 +22,35 @@ export interface InstallOptions {
   config?: string;
   editor?: string;
   dryRun?: boolean;
+  /** Internal override for unit tests. */
+  bundledDir?: string;
 }
+
+export type PackageSource =
+  | { kind: "local"; location: string }
+  | { kind: "bundled"; location: string }
+  | { kind: "remote"; location: string };
 
 export function assetFilename(client: ClientTarget): string {
   return client === "vscode" ? "zentao-workbench.vsix" : `zentao-workbench-${client}.tar.gz`;
+}
+
+export function bundledAssetPath(client: ClientTarget, bundledDir?: string): string {
+  const dir = bundledDir ?? fileURLToPath(new URL("../assets", import.meta.url));
+  return join(dir, assetFilename(client));
+}
+
+export function resolvePackageSource(options: InstallOptions): PackageSource {
+  if (options.from) {
+    return { kind: "local", location: resolve(options.from) };
+  }
+  if (!options.version && !options.baseUrl) {
+    const bundled = bundledAssetPath(options.client, options.bundledDir);
+    if (existsSync(bundled)) {
+      return { kind: "bundled", location: bundled };
+    }
+  }
+  return { kind: "remote", location: resolveDownloadUrl(options) };
 }
 
 export function resolveDownloadUrl(
@@ -107,21 +134,19 @@ export function formatHelp(): string {
 }
 
 async function loadPackageBytes(
-  options: InstallOptions,
+  source: PackageSource,
 ): Promise<{ bytes: Uint8Array; source: string }> {
-  if (options.from) {
-    const file = resolve(options.from);
-    return { bytes: new Uint8Array(await readFile(file)), source: file };
+  if (source.kind === "local" || source.kind === "bundled") {
+    return { bytes: new Uint8Array(await readFile(source.location)), source: source.location };
   }
-  const url = resolveDownloadUrl(options);
-  const response = await fetch(url, {
+  const response = await fetch(source.location, {
     redirect: "follow",
     headers: { "User-Agent": "@zentao-workbench/cli" },
   });
   if (!response.ok) {
-    throw new Error(`Failed to download ${url} (HTTP ${response.status})`);
+    throw new Error(`Failed to download ${source.location} (HTTP ${response.status})`);
   }
-  return { bytes: new Uint8Array(await response.arrayBuffer()), source: url };
+  return { bytes: new Uint8Array(await response.arrayBuffer()), source: source.location };
 }
 
 function runHostCommand(command: string, args: readonly string[]): void {
@@ -181,16 +206,22 @@ export async function installClient(
   options: InstallOptions,
   log: (line: string) => void = console.log,
 ): Promise<{ source: string; targetPath: string }> {
-  const source = options.from ? resolve(options.from) : resolveDownloadUrl(options);
+  const resolvedSource = resolvePackageSource(options);
+  const sourceLabel = `${resolvedSource.kind}: ${resolvedSource.location}`;
 
   if (options.client === "vscode") {
     if (options.dryRun) {
       const cmd = buildHostCommand(options, "<temp>/zentao-workbench.vsix");
-      log(`[dry-run] source: ${source}`);
+      log(`[dry-run] source (${resolvedSource.kind}): ${resolvedSource.location}`);
       if (cmd) log(`[dry-run] command: ${cmd.command} ${cmd.args.join(" ")}`);
-      return { source, targetPath: "<temp>/zentao-workbench.vsix" };
+      return { source: resolvedSource.location, targetPath: "<temp>/zentao-workbench.vsix" };
     }
-    const loaded = await loadPackageBytes(options);
+    log(
+      resolvedSource.kind === "remote"
+        ? `Downloading ${resolvedSource.location}...`
+        : `Using ${sourceLabel}`,
+    );
+    const loaded = await loadPackageBytes(resolvedSource);
     const workdir = await mkdtemp(join(tmpdir(), "zentao-workbench-vsix-"));
     const vsixPath = join(workdir, "zentao-workbench.vsix");
     try {
@@ -207,15 +238,19 @@ export async function installClient(
   const targetDir = resolve(options.dir || defaultInstallDir(options.client));
   if (options.dryRun) {
     const cmd = buildHostCommand(options, targetDir);
-    log(`[dry-run] source: ${source}`);
+    log(`[dry-run] source (${resolvedSource.kind}): ${resolvedSource.location}`);
     log(`[dry-run] target: ${targetDir}`);
     if (cmd) log(`[dry-run] command: ${cmd.command} ${cmd.args.join(" ")}`);
     else log(`[dry-run] opencode config: register file:// URL for ${targetDir}`);
-    return { source, targetPath: targetDir };
+    return { source: resolvedSource.location, targetPath: targetDir };
   }
 
-  log(`Downloading ${source}...`);
-  const loaded = await loadPackageBytes(options);
+  log(
+    resolvedSource.kind === "remote"
+      ? `Downloading ${resolvedSource.location}...`
+      : `Using ${sourceLabel}`,
+  );
+  const loaded = await loadPackageBytes(resolvedSource);
   await mkdir(dirname(targetDir), { recursive: true });
   const staging = `${targetDir}.stage-${randomUUID()}`;
   try {

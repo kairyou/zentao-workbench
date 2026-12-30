@@ -2,6 +2,8 @@
 
 One-command installer CLI for **ZenTao Workbench** plugins across VS Code and desktop AI coding agents (**Orca**, **Paseo**, **DSH**, **OpenCode**).
 
+Prebuilt packages for all 5 clients are bundled directly inside the npm package (~5 MB total), so `npx @zentao-workbench/cli install <client>` works out of the box through any npm registry or mirror without downloading from GitHub. Pass `--version` or `--base-url` to download a specific release remotely.
+
 ## Usage
 
 ```bash

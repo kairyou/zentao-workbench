@@ -43,9 +43,9 @@
 
 ## 安装使用
 
-### 一键安装 (推荐, 无需克隆仓库)
+### 一键安装 (推荐, 无需克隆仓库, 无需直连 GitHub)
 
-需要 **Node.js >= 20**, 直接使用 `npx` 下载最新预构建包并自动安装到对应客户端:
+需要 **Node.js >= 20**. `@zentao-workbench/cli` 已内置全部 5 个客户端的预构建安装包 (~5 MB), 通过 npm (支持国内 `npmmirror` 镜像) 即可一键安装:
 
 ```bash
 # VS Code (支持 --editor cursor / windsurf)

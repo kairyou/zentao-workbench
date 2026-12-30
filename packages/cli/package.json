@@ -1,6 +1,6 @@
 {
   "name": "@zentao-workbench/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One-command installer CLI for ZenTao Workbench plugins (VS Code, Orca, Paseo, DSH, OpenCode).",
   "license": "MIT",
   "homepage": "https://github.com/kairyou/zentao-workbench#readme",
@@ -43,11 +43,13 @@
   },
   "files": [
     "dist",
+    "assets",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "stage-assets": "node scripts/stage-assets.mjs",
     "prepublishOnly": "pnpm run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
