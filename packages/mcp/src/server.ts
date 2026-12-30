@@ -61,6 +61,11 @@ export interface ZenTaoMcpClient {
     uid?: string,
   ): Promise<ZenTaoWriteResult>;
   recordTaskEffort(id: number, input: TaskEffortInput): Promise<ZenTaoWriteResult>;
+  updateTaskEffort(
+    taskId: number,
+    effortId: number,
+    patch: Partial<TaskEffortInput>,
+  ): Promise<ZenTaoWriteResult>;
   transitionTask(id: number, input: TaskTransitionInput): Promise<ZenTaoWriteResult>;
   transitionBug(id: number, input: BugTransitionInput): Promise<ZenTaoWriteResult>;
 }
@@ -757,6 +762,69 @@ export function createZenTaoMcpServer(options: CreateZenTaoMcpServerOptions): Mc
     );
 
     server.registerTool(
+      "zentao_update_task_effort",
+      {
+        title: "Update an existing work-hour log on a ZenTao task",
+        description:
+          "Edit an existing work-hour (effort) record on a ZenTao task by effortId (from zentao_list_task_efforts). Omitted fields keep their current values. Setting left=0 requires finishTask=true after explicit user confirmation.",
+        inputSchema: {
+          taskId: POSITIVE_INT_SCHEMA.describe("Numeric ZenTao task ID."),
+          effortId: POSITIVE_INT_SCHEMA.describe(
+            "Numeric effort/estimate ID returned by zentao_list_task_efforts.",
+          ),
+          date: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD")
+            .optional()
+            .describe("Updated work date in YYYY-MM-DD."),
+          consumed: z.number().positive().optional().describe("Updated consumed hours (> 0)."),
+          left: z
+            .number()
+            .min(0)
+            .optional()
+            .describe("Updated remaining hours (>= 0). Setting 0 may finish the task."),
+          work: z
+            .string()
+            .optional()
+            .describe("Updated work description (pass empty string to clear)."),
+          finishTask: z
+            .boolean()
+            .default(false)
+            .describe(
+              "Must be true when changing left to 0 after confirming with the user that the task may be finished.",
+            ),
+        },
+        annotations: WRITE_SAFE_ANNOTATIONS,
+      },
+      ({ taskId, effortId, date, consumed, left, work, finishTask }) =>
+        runTool(async () => {
+          if (
+            date === undefined &&
+            consumed === undefined &&
+            left === undefined &&
+            work === undefined
+          ) {
+            return errorToolResult(
+              "Provide at least one field to update: date, consumed, left, or work.",
+            );
+          }
+          if (left === 0 && !finishTask) {
+            return errorToolResult(
+              `Confirmation required: setting remaining hours to 0 on ${itemRef("task", taskId)} may finish the task in ZenTao. Ask the user to confirm first, then retry with finishTask=true.`,
+            );
+          }
+          const result = await getClient().updateTaskEffort(taskId, effortId, {
+            ...(date !== undefined ? { date } : {}),
+            ...(consumed !== undefined ? { consumed } : {}),
+            ...(left !== undefined ? { left } : {}),
+            ...(work !== undefined ? { work } : {}),
+            ...(finishTask ? { finishTask: true } : {}),
+          });
+          return jsonToolResult({ ref: itemRef("task", taskId), effortId, ...result });
+        }),
+    );
+
+    server.registerTool(
       "zentao_transition_task",
       {
         title: "Transition or assign a ZenTao task",
@@ -966,10 +1034,10 @@ export function createZenTaoMcpServer(options: CreateZenTaoMcpServerOptions): Mc
               type: "text",
               text: [
                 `Please investigate and fix ZenTao bug \`bug#${id}\`.`,
-                "Locate the root cause in this repository, implement a minimal fix with regression tests, and reference `bug#" +
-                  id +
-                  "` in the commit message.",
-                "Do not resolve or close the bug in ZenTao without my explicit confirmation.",
+                "1. Review all comments, inspect any inline screenshots with `zentao_get_item_images`, and read the linked Story (`zentao_get_item`) if referenced.",
+                "2. Locate the root cause in this repository, implement a minimal fix with regression tests, and verify before staging.",
+                `3. Use a Conventional Commit referencing \`bug#${id}\` right after \`type(scope):\` (e.g. \`fix(scope): bug#${id} ...\`). Ask before committing.`,
+                "4. Do not resolve or close the bug in ZenTao without my explicit confirmation. When drafting a write-back comment for a verified fix, use concise `Label: content` lines (`Cause`, `Fix`, optional `Scope` and `Test suggestions`, and `Commit: <hash>` last with a real commit hash).",
                 "",
                 markdown,
               ].join("\n"),
@@ -1005,10 +1073,10 @@ export function createZenTaoMcpServer(options: CreateZenTaoMcpServerOptions): Mc
               type: "text",
               text: [
                 `Please review and implement ZenTao task \`task#${id}\`.`,
-                "Summarize the implementation plan first if there are trade-offs, add appropriate tests, and reference `task#" +
-                  id +
-                  "` in the commit message.",
-                "Do not finish the task or log 0 remaining hours in ZenTao without my explicit confirmation.",
+                "1. Review all comments, inspect any inline screenshots with `zentao_get_item_images`, and read the linked Story (`zentao_get_item`) for acceptance criteria before coding.",
+                "2. Summarize trade-offs first if the requirement is ambiguous, implement cleanly with tests, and verify.",
+                `3. Use a Conventional Commit referencing \`task#${id}\` right after \`type(scope):\` (e.g. \`feat(scope): task#${id} ...\`). Ask before committing.`,
+                "4. Do not finish the task or set remaining hours to 0 in ZenTao without my explicit confirmation. When drafting a completion comment, use concise `Label: content` lines (`Completed`, optional `Scope` and `Test suggestions`, and `Commit: <hash>` last when a commit exists).",
                 "",
                 markdown,
               ].join("\n"),

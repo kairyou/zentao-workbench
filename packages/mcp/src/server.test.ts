@@ -136,6 +136,7 @@ function createMockClient(): ZenTaoMcpClient {
     bugResolveBuilds: vi.fn().mockResolvedValue([{ id: "trunk", name: "trunk" }]),
     addComment: vi.fn().mockResolvedValue({ ok: true, message: "Comment added" }),
     recordTaskEffort: vi.fn().mockResolvedValue({ ok: true }),
+    updateTaskEffort: vi.fn().mockResolvedValue({ ok: true }),
     transitionTask: vi.fn().mockResolvedValue({ ok: true }),
     transitionBug: vi.fn().mockResolvedValue({ ok: true }),
   };
@@ -174,6 +175,7 @@ describe("ZenTao MCP Server (read tools, resources, prompts & read-only mode)", 
       expect(names).toContain("zentao_get_item_options");
       expect(names).not.toContain("zentao_add_comment");
       expect(names).not.toContain("zentao_log_task_effort");
+      expect(names).not.toContain("zentao_update_task_effort");
       expect(names).not.toContain("zentao_transition_task");
       expect(names).not.toContain("zentao_transition_bug");
       for (const tool of tools) {
@@ -465,6 +467,8 @@ describe("ZenTao MCP Server (read tools, resources, prompts & read-only mode)", 
       const bugText =
         bugPrompt.messages[0]?.content.type === "text" ? bugPrompt.messages[0].content.text : "";
       expect(bugText).toContain("bug#42");
+      expect(bugText).toContain("Cause");
+      expect(bugText).toContain("Commit: <hash>");
       expect(bugText).toContain(
         "Do not resolve or close the bug in ZenTao without my explicit confirmation",
       );
@@ -476,7 +480,8 @@ describe("ZenTao MCP Server (read tools, resources, prompts & read-only mode)", 
       const taskText =
         taskPrompt.messages[0]?.content.type === "text" ? taskPrompt.messages[0].content.text : "";
       expect(taskText).toContain("task#101");
-      expect(taskText).toContain("Do not finish the task or log 0 remaining hours");
+      expect(taskText).toContain("Completed");
+      expect(taskText).toContain("Do not finish the task or set remaining hours to 0");
     } finally {
       await close();
     }
@@ -490,6 +495,7 @@ describe("ZenTao MCP Server (default write tools & safety guards)", () => {
       const { tools } = await mcpClient.listTools();
       expect(tools.map((t) => t.name)).toContain("zentao_add_comment");
       expect(tools.map((t) => t.name)).toContain("zentao_log_task_effort");
+      expect(tools.map((t) => t.name)).toContain("zentao_update_task_effort");
       expect(tools.map((t) => t.name)).toContain("zentao_transition_task");
       expect(tools.map((t) => t.name)).toContain("zentao_transition_bug");
 
@@ -513,6 +519,29 @@ describe("ZenTao MCP Server (default write tools & safety guards)", () => {
         left: 0,
         work: "Done",
         finishTask: true,
+      });
+
+      // update effort rejects empty patch and left=0 without finishTask=true
+      const emptyUpdate = await mcpClient.callTool({
+        name: "zentao_update_task_effort",
+        arguments: { taskId: 101, effortId: 5 },
+      });
+      expect(emptyUpdate.isError).toBe(true);
+      const blockedUpdate = await mcpClient.callTool({
+        name: "zentao_update_task_effort",
+        arguments: { taskId: 101, effortId: 5, left: 0 },
+      });
+      expect(blockedUpdate.isError).toBe(true);
+      expect(mockClient.updateTaskEffort).not.toHaveBeenCalled();
+
+      // update effort succeeds with partial patch
+      const updatedEffort = await mcpClient.callTool({
+        name: "zentao_update_task_effort",
+        arguments: { taskId: 101, effortId: 5, work: "Corrected worklog, commit abc1234" },
+      });
+      expect(updatedEffort.isError).toBeFalsy();
+      expect(mockClient.updateTaskEffort).toHaveBeenCalledWith(101, 5, {
+        work: "Corrected worklog, commit abc1234",
       });
 
       // finish task blocked without confirm=true

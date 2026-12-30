@@ -107,6 +107,7 @@ npx -y @zentao-workbench/mcp --check
 | --- | --- | --- |
 | `zentao_add_comment` | 为任务 / Bug / 需求添加评论备注 | - |
 | `zentao_log_task_effort` | 记录任务消耗工时与剩余工时 | `left=0` 时必须传 `finishTask=true` |
+| `zentao_update_task_effort` | 修改已有工时记录 (按 `effortId` 局部更新, 未传字段保持原值) | `left=0` 时必须传 `finishTask=true` |
 | `zentao_transition_task` | 任务状态流转 (`start` / `pause` / `resume` / `finish` / `assign`) | `finish` 必须传 `confirm=true` |
 | `zentao_transition_bug` | Bug 状态流转 (`confirm` / `resolve` / `activate` / `close` / `assign`) | `resolve` / `close` 必须传 `confirm=true` |
 
@@ -114,8 +115,8 @@ npx -y @zentao-workbench/mcp --check
 
 - **Resource 模板**: `zentao://{kind}/{id}` (支持 `task`, `bug`, `story`), 可在支持资源引用的客户端中直接挂载上下文.
 - **Prompt 模板**:
-  - `zentao-fix-bug` (`bugId`): 拉取 Bug 详情并生成工具无关的定位与修复提示词 (约定提交引用 `bug#<id>`).
-  - `zentao-implement-task` (`taskId`): 拉取任务详情并生成工具无关的实现提示词 (约定提交引用 `task#<id>`).
+  - `zentao-fix-bug` (`bugId`): 拉取 Bug 详情, 引导查截图/关联需求并生成定位修复提示词 (约定 `bug#<id>` 提交与 `Cause / Fix / Commit` 回写模板).
+  - `zentao-implement-task` (`taskId`): 拉取任务详情, 引导查关联需求验收标准并生成实现提示词 (约定 `task#<id>` 提交与 `Completed / Commit` 回写模板).
 
 ## 开源协议
 
