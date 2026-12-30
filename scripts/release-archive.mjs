@@ -125,7 +125,7 @@ function tarGz(files) {
  * Copies `sources` ([from, to] relative to the app, files or folders) into
  * dist/release/<app>-<version>-<commit>/ and writes the requested archives next to it.
  */
-export function writeReleasePackage({ appDir, app, sources, formats, flat = false }) {
+export function writeReleasePackage({ appDir, app, sources, formats, flat = false, clean = true }) {
   const pkg = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8"));
   let commit = "";
   try {
@@ -143,7 +143,8 @@ export function writeReleasePackage({ appDir, app, sources, formats, flat = fals
   }
   const outDir = join(appDir, "dist", "release");
   const stage = join(outDir, name);
-  rmSync(outDir, { recursive: true, force: true });
+  if (clean) rmSync(outDir, { recursive: true, force: true });
+  else rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
   for (const [from, to] of sources) {
     const source = join(appDir, from);

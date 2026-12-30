@@ -9,7 +9,7 @@ if (
   !["orca", "paseo", "dsh", "opencode"].includes(client)
 ) {
   console.error(
-    "Usage: pnpm install:zentao-workbench -c <orca|paseo|dsh|opencode> [--prebuilt] [installer options]",
+    "Usage: pnpm install:desktop -c <orca|paseo|dsh|opencode> [--prebuilt] [installer options]",
   );
   process.exit(1);
 }

@@ -1,34 +1,72 @@
 # ZenTao Workbench (禅道工作台)
 
-Modern ZenTao PMS workbench for **VS Code** (plus Cursor / Windsurf / Open VSX IDEs) and **desktop AI coding agents** (**Orca**, **Paseo**, **DSH**, **OpenCode**), powered by a cross-version ZenTao API client (`@zentao-workbench/client`).
+<p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
 
-## Highlights
+<p align="center">
+  <a href="https://github.com/kairyou/zentao-workbench/actions/workflows/ci.yml"><img src="https://github.com/kairyou/zentao-workbench/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/kairyou/zentao-workbench/releases"><img src="https://img.shields.io/github/v/release/kairyou/zentao-workbench" alt="GitHub Release"></a>
+  <a href="https://www.npmjs.com/package/@zentao-workbench/client"><img src="https://img.shields.io/npm/v/@zentao-workbench/client?label=%40zentao-workbench%2Fclient" alt="npm @zentao-workbench/client"></a>
+  <a href="https://www.npmjs.com/package/@zentao-workbench/reminder-core"><img src="https://img.shields.io/npm/v/@zentao-workbench/reminder-core?label=%40zentao-workbench%2Freminder-core" alt="npm @zentao-workbench/reminder-core"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
+</p>
 
-- **Cross-version ZenTao compatibility**: Tested across ZenTao 12 ~ 22 (REST API v2 / v1 with automatic classic JSON fallback), normalized tasks, bugs, stories, work-hour efforts, comments, and authenticated image/attachment streams.
-- **One workbench across IDE & coding agents**: Shared React UI and host-isolated session backend (`PanelSession`) running inside VS Code, Orca, Paseo, DSH, and OpenCode.
-- **AI coding agent handoff**: Send a task or bug directly to an agent conversation with sanitized Markdown context and locally cached original screenshots/attachments, or copy a tool-neutral handoff (`bug#<id>` / `task#<id>`).
-- **AI commit message generation & post-commit Bug resolution**: Analyze staged Git diffs via OpenAI Chat Completions, Responses, Anthropic Messages, or local CLI agents (Codex, Claude Code, Pi CLI), then optionally open a pre-filled Bug resolution form with explicit confirmation.
-- **Safe by default**: Credentials stay in the host / SecretStorage (never in Webviews, logs, or settings). Lifecycle mutations (finish, resolve, close, assign) always require explicit confirmation.
+面向 **VS Code** (以及 Cursor / Windsurf 等基于 VS Code 的编辑器) 与**桌面 AI Coding Agent 客户端** (**Orca**, **Paseo**, **DSH**, **OpenCode**) 的现代化禅道工作台, 底层基于跨版本禅道客户端 SDK (`@zentao-workbench/client`).
 
-## Repository Structure
+## 界面预览
 
-```text
-apps/
-  vscode/                   VS Code extension (Extension Host + Webview UI)
-  desktop/                  Desktop coding-agent plugins (Orca, Paseo, DSH, OpenCode)
-packages/
-  zentao-client/            @zentao-workbench/client (publishable npm SDK)
-  reminder-core/            @zentao-workbench/reminder-core (publishable due/reminder rules)
-  zentao-workbench/         Shared workbench UI, services, offline/image caches, commit generator
-  vscode-zentao-protocol/   Host <-> Webview protocol types
-  vscode-core/              Shared VS Code webview utilities
-  ai-gateway/               Multi-protocol model API client
-  net-kit/                  TLS-aware fetch and bounded response reader
+<p align="center">
+  <img src="docs/screenshots/workbench.png" alt="禅道工作台: 任务与 Bug 列表, 截止提醒, 状态筛选和 Agent 交接操作" width="560">
+</p>
+
+<p align="center"><em>工作台侧栏示例 (使用虚构数据生成): 任务, Bug, 需求浏览, 到期提醒, 图文回复与 Agent 交接.</em></p>
+
+<details>
+<summary>查看 AI 提交信息网关与提示词配置界面</summary>
+
+<p align="center">
+  <img src="docs/screenshots/commit-settings.png" alt="AI 提交信息模型网关与提示词配置" width="620">
+</p>
+
+</details>
+
+## 核心特性
+
+- **跨版本禅道兼容**: 适配禅道 12 ~ 22 (REST API v2 / v1 并自动降级兼容经典 JSON 接口), 统一归一化任务, Bug, 需求, 工时消耗, 评论历史与鉴权图片/附件流.
+- **IDE 与桌面 Agent 一套工作台**: 复用同一套 React 工作台界面与宿主隔离会话层 (`PanelSession`), 支持 VS Code, Orca, Paseo, DSH 和 OpenCode.
+- **AI Agent 上下文交接**: 一键将任务或 Bug 发送到当前 Agent 对话 (自动附带脱敏 Markdown 上下文和本地缓存的原始截图/附件), 或复制工具无关的引用 (`bug#<id>` / `task#<id>`).
+- **AI 提交信息生成与提交后闭环**: 读取暂存区 Git diff, 支持 OpenAI Chat Completions, Responses, Anthropic Messages 接口或本地 Agent CLI (Codex, Claude Code, Pi CLI) 生成提交信息; 提交含 `bug#<id>` 后可按需弹出预填的解决 Bug 表单 (需人工确认).
+- **默认安全**: 凭据仅存于宿主安全存储 / SecretStorage (不进入 Webview, 日志或配置文件); 完成任务, 解决/关闭/指派 Bug 等状态变更始终要求显式确认.
+
+## 安装使用
+
+### 下载预构建包 (GitHub Releases)
+
+前往 [GitHub Releases](https://github.com/kairyou/zentao-workbench/releases) 下载对应客户端的压缩包或安装包:
+
+| 客户端 | 发布产物 | 安装方式 |
+| --- | --- | --- |
+| **VS Code / Cursor / Windsurf** | `zentao-workbench.vsix` | 运行 `code --install-extension zentao-workbench.vsix`, 或在编辑器执行 `Extensions: Install from VSIX...` |
+| **Orca** (>= 1.4.274) | `zentao-workbench-orca.tar.gz` | 解压到目录后运行 `orca plugin install <目录> --environment local`, 按提示确认权限 |
+| **Paseo** (>= 0.18.2) | `zentao-workbench-paseo.tar.gz` | 解压到目录后运行 `paseo plugin install <目录>` |
+| **DSH / DataElement Desktop** | `zentao-workbench-dsh.tar.gz` | 解压到目录后运行 `dsh plugin --profile desktop add file:<目录>`, 或在桌面插件页导入该目录 |
+| **OpenCode Desktop** (v2.4.3) | `zentao-workbench-opencode.tar.gz` | 解压到目录后将其 `file://` URL 加入全局 `opencode.json` / `opencode.jsonc` 的 `plugins` 数组 |
+
+### 单独使用 npm SDK
+
+如果你的服务端工具或脚本只需要调用禅道接口或到期提醒规则, 可以直接安装独立发布的 npm 包:
+
+```bash
+pnpm add @zentao-workbench/client
+pnpm add @zentao-workbench/reminder-core
 ```
 
-## Quick Start
+使用说明见 [packages/zentao-client/README.md](packages/zentao-client/README.md) 与 [packages/reminder-core/README.md](packages/reminder-core/README.md).
 
-Requires **Node.js >= 24** and **pnpm >= 11**.
+## 从源码构建与安装
+
+环境要求: **Node.js >= 24** 和 **pnpm >= 11**.
 
 ```bash
 pnpm install
@@ -37,17 +75,17 @@ pnpm typecheck
 pnpm test
 ```
 
-### VS Code Extension
+### VS Code 扩展
 
 ```bash
 pnpm package:vscode
-# Output: apps/vscode/dist/zentao-workbench.vsix
+# 产物: apps/vscode/dist/zentao-workbench.vsix
 code --install-extension apps/vscode/dist/zentao-workbench.vsix
 ```
 
-See [apps/vscode/README.md](apps/vscode/README.md) and [docs/guides/vscode-extension.md](docs/guides/vscode-extension.md) for full details.
+详细配置, 快捷键与常见问题见 [apps/vscode/README.md](apps/vscode/README.md) 和 [docs/guides/vscode-extension.md](docs/guides/vscode-extension.md).
 
-### Desktop Coding-Agent Plugins
+### 桌面 AI Agent 客户端插件
 
 ```bash
 pnpm install:desktop -c orca
@@ -56,16 +94,24 @@ pnpm install:desktop -c dsh --profile desktop
 pnpm install:desktop -c opencode
 ```
 
-See [apps/desktop/README.md](apps/desktop/README.md) for host version requirements and release packages.
+各客户端版本要求与能力差异矩阵见 [apps/desktop/README.md](apps/desktop/README.md).
 
-### Standalone ZenTao Client SDK
+## 目录结构
 
-```bash
-pnpm add @zentao-workbench/client
+```text
+apps/
+  vscode/                   VS Code 扩展 (Extension Host + Webview UI)
+  desktop/                  桌面 Coding Agent 插件 (Orca, Paseo, DSH, OpenCode)
+packages/
+  zentao-client/            @zentao-workbench/client (独立发布的禅道 API SDK)
+  reminder-core/            @zentao-workbench/reminder-core (独立发布的到期提醒规则库)
+  zentao-workbench/         跨端复用的工作台 UI, 服务层, 离线/图片缓存与提交生成器
+  vscode-zentao-protocol/   Host <-> Webview 通信协议类型
+  vscode-core/              VS Code Webview 公共工具
+  ai-gateway/               多协议模型 API 客户端
+  net-kit/                  支持自定义 TLS 的安全请求与有界读取工具
 ```
 
-See [packages/zentao-client/README.md](packages/zentao-client/README.md).
-
-## License
+## 开源协议
 
 [MIT](LICENSE)

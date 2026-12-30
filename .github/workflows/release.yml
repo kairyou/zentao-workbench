@@ -71,3 +71,6 @@ jobs:
           files: |
             apps/vscode/dist/zentao-workbench.vsix
             apps/desktop/dist/release/zentao-workbench-orca.tar.gz
+            apps/desktop/dist/release/zentao-workbench-paseo.tar.gz
+            apps/desktop/dist/release/zentao-workbench-dsh.tar.gz
+            apps/desktop/dist/release/zentao-workbench-opencode.tar.gz
