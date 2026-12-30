@@ -1,6 +1,6 @@
 {
   "name": "@zentao-workbench/cli",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "One-command installer CLI for ZenTao Workbench plugins (VS Code, Orca, Paseo, DSH, OpenCode).",
   "license": "MIT",
   "homepage": "https://github.com/kairyou/zentao-workbench#readme",

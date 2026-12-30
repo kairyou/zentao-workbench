@@ -58,16 +58,24 @@ jobs:
           done
 
       - name: Publish VS Code Marketplace
-        if: ${{ env.VSCE_PAT != '' }}
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: pnpm --filter zentao-workbench exec vsce publish --packagePath dist/zentao-workbench.vsix
+        run: |
+          if [ -z "$VSCE_PAT" ]; then
+            echo "Skip VS Code Marketplace (VSCE_PAT not configured)"
+            exit 0
+          fi
+          pnpm --filter zentao-workbench exec vsce publish --packagePath dist/zentao-workbench.vsix -p "$VSCE_PAT"
 
       - name: Publish Open VSX
-        if: ${{ env.OVSX_PAT != '' }}
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: npx ovsx publish apps/vscode/dist/zentao-workbench.vsix
+        run: |
+          if [ -z "$OVSX_PAT" ]; then
+            echo "Skip Open VSX (OVSX_PAT not configured)"
+            exit 0
+          fi
+          npx --yes ovsx publish apps/vscode/dist/zentao-workbench.vsix -p "$OVSX_PAT"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
