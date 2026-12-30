@@ -49,3 +49,20 @@
 }
 
 .commit-settings .commit-cli-fields { margin-bottom: 16px; }
+.commit-settings .commit-advanced {
+  margin-top: -4px;
+
+  .t-collapse {
+    background: transparent;
+  }
+
+  .t-collapse-panel__header {
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--vscode-descriptionForeground);
+  }
+
+  .t-collapse-panel__content {
+    padding: 10px 0 4px;
+  }
+}

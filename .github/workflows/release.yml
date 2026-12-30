@@ -25,6 +25,9 @@ jobs:
       # npm Trusted Publishing (OIDC) requires a recent npm CLI.
       - run: npm install -g npm@latest
 
+      - name: Verify release tag matches manifest versions
+        run: node scripts/bump-version.mjs --check "${GITHUB_REF_NAME}"
+
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm typecheck

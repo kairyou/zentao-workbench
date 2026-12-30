@@ -13,6 +13,7 @@ import {
   Alert,
   AutoComplete,
   Button,
+  Collapse,
   Dialog,
   Form,
   Input,
@@ -106,6 +107,7 @@ export function CommitSettings() {
   const requestedRevision = useRef(-1);
   const [lookupVersion, setLookupVersion] = useState(0);
   const [modelNotice, setModelNotice] = useState("");
+  const [advancedOpen, setAdvancedOpen] = useState<Array<string | number>>([]);
   // The Webview never receives a saved key. An empty field makes the Host use the key saved for
   // the draft gateway; the placeholder says so only while the draft is the saved gateway.
   const [draftBaseUrl, setDraftBaseUrl] = useState("");
@@ -227,6 +229,11 @@ export function CommitSettings() {
       window.removeEventListener("message", onMessage);
     };
   }, []);
+  useEffect(() => {
+    if ((saved?.modelField && saved.modelField !== "id") || fieldNotice) {
+      setAdvancedOpen(["advanced"]);
+    }
+  }, [saved?.modelField, fieldNotice]);
   useEffect(() => {
     setSource(saved?.source ?? "api");
   }, [saved?.source]);
@@ -436,27 +443,6 @@ export function CommitSettings() {
                   placeholder={keySaved ? "已保存, 留空则继续使用" : "请输入此网关的 API Key"}
                 />
               </Form.FormItem>
-              <div className="full">
-                <Form.FormItem label="模型列表取值字段" name="modelField">
-                  <AutoComplete
-                    placeholder="id"
-                    popupProps={{ overlayClassName: "commit-model-popup" }}
-                    options={(modelFields ?? []).map(({ field, example }) => ({
-                      text: field,
-                      label: (
-                        <span className="model-option">
-                          <span>{field}</span>
-                          <small>示例: {example}</small>
-                        </span>
-                      ),
-                    }))}
-                  />
-                </Form.FormItem>
-                <p>
-                  {fieldNotice ||
-                    "选择用于请求的模型名称字段, 也可手动输入. 获取模型列表后显示可用字段及示例, 留空使用 id."}
-                </p>
-              </div>
               <div className="full model-row">
                 <Form.FormItem className="model-field" label="模型" name="model">
                   <AutoComplete
@@ -487,11 +473,52 @@ export function CommitSettings() {
               </div>
               {modelNotice && <p className="full">{modelNotice}</p>}
             </div>
-            <div className="full">
-              <Form.FormItem label="最大输入" name="maxInputKB">
-                <InputNumber theme="normal" min={16} max={8192} decimalPlaces={0} suffix="KB" />
-              </Form.FormItem>
-              <p>暂存改动超过时, 先把最大的文件精简为增删统计. 上下文大的模型可以调大.</p>
+            <div className="full commit-advanced">
+              <Collapse
+                borderless
+                value={advancedOpen}
+                onChange={(value) => setAdvancedOpen(value)}
+              >
+                <Collapse.Panel header="高级设置" value="advanced" destroyOnCollapse={false}>
+                  <div className="settings-grid">
+                    {source === "api" && (
+                      <div className="full">
+                        <Form.FormItem label="模型列表取值字段" name="modelField">
+                          <AutoComplete
+                            placeholder="id"
+                            popupProps={{ overlayClassName: "commit-model-popup" }}
+                            options={(modelFields ?? []).map(({ field, example }) => ({
+                              text: field,
+                              label: (
+                                <span className="model-option">
+                                  <span>{field}</span>
+                                  <small>示例: {example}</small>
+                                </span>
+                              ),
+                            }))}
+                          />
+                        </Form.FormItem>
+                        <p>
+                          {fieldNotice ||
+                            "选择用于请求的模型名称字段, 也可手动输入. 获取模型列表后显示可用字段及示例, 留空使用 id."}
+                        </p>
+                      </div>
+                    )}
+                    <div className="full">
+                      <Form.FormItem label="最大输入" name="maxInputKB">
+                        <InputNumber
+                          theme="normal"
+                          min={16}
+                          max={8192}
+                          decimalPlaces={0}
+                          suffix="KB"
+                        />
+                      </Form.FormItem>
+                      <p>暂存改动超过时, 先把最大的文件精简为增删统计. 上下文大的模型可以调大.</p>
+                    </div>
+                  </div>
+                </Collapse.Panel>
+              </Collapse>
             </div>
           </div>
         </Form>

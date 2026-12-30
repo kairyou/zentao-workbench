@@ -19,7 +19,8 @@
     "check": "biome check .",
     "fix": "biome check --write .",
     "package:vscode": "pnpm -F zentao-workbench package",
-    "install:desktop": "node apps/desktop/scripts/install.mjs"
+    "install:desktop": "node apps/desktop/scripts/install.mjs",
+    "version:bump": "node scripts/bump-version.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.11",
