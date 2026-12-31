@@ -1,6 +1,6 @@
 {
   "name": "zentao-workbench",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "ZenTao workbench for DeepSeek Harness",
   "type": "module",
   "engines": {
