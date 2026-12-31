@@ -3,7 +3,7 @@
   "displayName": "ZenTao Workbench",
   "icon": "media/zentao-workbench.png",
   "description": "禅道工作台: 任务/Bug/需求管理, 工时记录, 到期提醒, AI Agent 交接与 AI 提交信息生成 | ZenTao PMS Workbench",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "license": "MIT",
   "publisher": "kairyou",
   "repository": {
