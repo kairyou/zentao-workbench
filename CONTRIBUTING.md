@@ -27,8 +27,6 @@ pnpm package:vscode
 pnpm --filter @zentao-workbench/desktop release
 ```
 
-For enterprise / private-network CI builds with custom self-update feeds, see [Self-Hosted Builds and Custom Update Feeds](docs/guides/self-hosted-updates.md).
-
 ## Coding & Safety Conventions
 
 - **Formatting & Linting**: Run `pnpm fix` / `pnpm check` (Biome) before opening a PR.
