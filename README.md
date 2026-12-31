@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://github.com/kairyou/zentao-workbench/actions/workflows/ci.yml"><img src="https://github.com/kairyou/zentao-workbench/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=kairyou.zentao-workbench"><img src="https://img.shields.io/visual-studio-marketplace/v/kairyou.zentao-workbench?label=VS%20Code%20Marketplace" alt="VS Code Marketplace"></a>
+  <a href="https://open-vsx.org/extension/kairyou/zentao-workbench"><img src="https://img.shields.io/open-vsx/v/kairyou/zentao-workbench?label=Open%20VSX" alt="Open VSX"></a>
   <a href="https://github.com/kairyou/zentao-workbench/releases"><img src="https://img.shields.io/github/v/release/kairyou/zentao-workbench" alt="GitHub Release"></a>
   <a href="https://www.npmjs.com/package/@zentao-workbench/cli"><img src="https://img.shields.io/npm/v/@zentao-workbench/cli?label=%40zentao-workbench%2Fcli" alt="npm @zentao-workbench/cli"></a>
   <a href="https://www.npmjs.com/package/@zentao-workbench/mcp"><img src="https://img.shields.io/npm/v/@zentao-workbench/mcp?label=%40zentao-workbench%2Fmcp" alt="npm @zentao-workbench/mcp"></a>
