@@ -1,10 +1,14 @@
 #!/usr/bin/env node
-import { formatHelp, installClient, parseCliArgs } from "./index.js";
+import { formatHelp, installClient, parseCliArgs, repackClients } from "./index.js";
 
 async function main() {
   const parsed = parseCliArgs(process.argv.slice(2));
   if (parsed.command === "help") {
     console.log(formatHelp());
+    return;
+  }
+  if (parsed.command === "repack") {
+    await repackClients(parsed.options);
     return;
   }
   await installClient(parsed.options);

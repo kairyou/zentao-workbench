@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { ZenTaoError } from "@zentao-workbench/client";
 import { z } from "zod";
 import { credentialsSchema } from "../../credentials";
@@ -188,6 +189,19 @@ export default function activate(orca: OrcaWorker): void {
   });
   reminders = assignments;
   const updater = createOrcaUpdater();
+  let pluginVersion = "";
+  try {
+    const manifest = JSON.parse(
+      readFileSync(new URL("./orca-plugin.json", import.meta.url), "utf8"),
+    ) as { version?: unknown };
+    if (typeof manifest.version === "string") pluginVersion = manifest.version;
+  } catch {
+    // Optional when running outside packaged dist/
+  }
+  orca.panels.handle("zentao.plugin.meta", async () => ({
+    version: pluginVersion,
+    updateEnabled: Boolean(updater),
+  }));
   if (updater) {
     let dismissedBuild = 0;
     const readDismissedBuild = async () => {

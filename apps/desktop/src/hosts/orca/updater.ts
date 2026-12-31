@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -52,8 +53,41 @@ function updateFailure(error: unknown, fallback: string): string {
   return fallback;
 }
 
-export function createOrcaUpdater() {
-  const config = typeof __ORCA_UPDATE__ === "undefined" ? null : __ORCA_UPDATE__;
+export interface OrcaUpdateConfig {
+  base: string;
+  build: number;
+}
+
+export function resolveOrcaUpdateConfig(
+  moduleUrl: string | URL = import.meta.url,
+): OrcaUpdateConfig | null {
+  try {
+    const raw = readFileSync(new URL("./distribution.json", moduleUrl), "utf8");
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const rawBase = typeof parsed.updateBase === "string" ? parsed.updateBase.trim() : "";
+      const build = typeof parsed.build === "number" ? parsed.build : Number.NaN;
+      if (rawBase && Number.isSafeInteger(build) && build > 0) {
+        const base = new URL(rawBase);
+        if (
+          /^https?:$/.test(base.protocol) &&
+          !base.username &&
+          !base.password &&
+          !base.search &&
+          !base.hash &&
+          base.pathname.endsWith("/")
+        ) {
+          return { base: base.href, build };
+        }
+      }
+    }
+  } catch {
+    // No distribution.json bundled; fall back to build-time __ORCA_UPDATE__.
+  }
+  return typeof __ORCA_UPDATE__ === "undefined" ? null : __ORCA_UPDATE__;
+}
+
+export function createOrcaUpdater(config: OrcaUpdateConfig | null = resolveOrcaUpdateConfig()) {
   if (!config) return undefined;
   const directory = join(homedir(), ".zentao-workbench", "updates");
   let busy = false;
@@ -154,7 +188,7 @@ export function createOrcaUpdater() {
         const child = spawn(
           process.execPath,
           [
-            fileURLToPath(new URL("./update-process.mjs", import.meta.url)),
+            fileURLToPath(new URL("./self-update.mjs", import.meta.url)),
             directory,
             staging,
             bundledOrcaCli(),

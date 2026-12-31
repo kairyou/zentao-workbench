@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq, gt } from "semver";
 import * as vscode from "vscode";
+import { resolveUpdateFeed } from "./distribution";
 import { updateStatus } from "./update-status";
 import {
   downloadUpdate,
@@ -17,11 +18,8 @@ import {
   validateVsix,
 } from "./updates";
 
-declare const __DEV_TOOLKIT_UPDATE_MANIFEST_URL__: string;
-export const UPDATE_FEED =
-  typeof __DEV_TOOLKIT_UPDATE_MANIFEST_URL__ === "string"
-    ? __DEV_TOOLKIT_UPDATE_MANIFEST_URL__
-    : "";
+export { resolveUpdateFeed };
+export const UPDATE_FEED = resolveUpdateFeed();
 const DAY = 24 * 60 * 60 * 1000;
 /** Automatic checks run at most hourly; the manifest is tiny and the throttle is shared by all windows. */
 const HOUR = 60 * 60 * 1000;
@@ -39,7 +37,7 @@ export class UpdateController implements vscode.Disposable {
 
   constructor(
     private readonly context: vscode.ExtensionContext,
-    private readonly feed = UPDATE_FEED,
+    private readonly feed = resolveUpdateFeed(),
   ) {
     this.log = vscode.window.createOutputChannel("ZenTao Workbench - Updates", { log: true });
     this.subscriptions.push(

@@ -16,7 +16,7 @@ const targets = [
       ["dist/orca-plugin.json", "orca-plugin.json"],
       ["dist/worker.mjs", "worker.mjs"],
       ["dist/commit-cli.mjs", "commit-cli.mjs"],
-      ...(feedBase ? [["dist/update-process.mjs", "update-process.mjs"]] : []),
+      ["dist/self-update.mjs", "self-update.mjs"],
       ["dist/panel", "panel"],
     ],
   },

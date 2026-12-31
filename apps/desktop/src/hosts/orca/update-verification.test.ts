@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 import { orcaInstallFailure } from "./update-state";
 import { parseUpdate, verifyUpdateArchive } from "./update-verification";
+import { resolveOrcaUpdateConfig } from "./updater";
 
 const bytes = Buffer.from("test archive");
 const release = {
@@ -55,4 +60,29 @@ it("distinguishes an Orca authorization challenge from an ordinary install failu
     build: 257,
     reason: "plugin_invalid",
   });
+});
+
+it("loads Orca update config from bundled distribution.json and rejects invalid values", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "zentao-orca-dist-"));
+  const fakeWorkerUrl = pathToFileURL(join(dir, "worker.mjs"));
+  try {
+    expect(resolveOrcaUpdateConfig(fakeWorkerUrl)).toBeNull();
+
+    await writeFile(
+      join(dir, "distribution.json"),
+      JSON.stringify({ updateBase: "https://updates.example.com/orca/", build: 312 }),
+    );
+    expect(resolveOrcaUpdateConfig(fakeWorkerUrl)).toEqual({
+      base: "https://updates.example.com/orca/",
+      build: 312,
+    });
+
+    await writeFile(
+      join(dir, "distribution.json"),
+      JSON.stringify({ updateBase: "https://updates.example.com/orca", build: 312 }),
+    );
+    expect(resolveOrcaUpdateConfig(fakeWorkerUrl)).toBeNull();
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

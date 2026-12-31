@@ -26,6 +26,23 @@ npx @zentao-workbench/cli install vscode
 - `--editor <cmd>`: Editor CLI command for `vscode` (default: `code`; e.g., `cursor`, `windsurf`).
 - `--dry-run`: Print resolved download URL, destination directory, and host command without modifying anything.
 
+## Repackaging for Custom Feeds (`repack`)
+
+Teams hosting a private HTTP(S) update server can repackage the bundled artifacts directly from npm without cloning or compiling the repository:
+
+```bash
+npx @zentao-workbench/cli repack \
+  --out ./dist/mirror \
+  --vscode-feed-url https://updates.example.com/vscode/latest.json \
+  --default-zentao-url https://zentao.example.com \
+  --default-gateway-url https://gateway.example.com/v1 \
+  --default-model-field route_name \
+  --orca-update-base https://updates.example.com/orca/ \
+  --build 42
+```
+
+This writes ready-to-upload outputs under `<out>/vscode/`, `<out>/orca/`, and `<out>/desktop/` (Paseo, DSH, OpenCode archives) with `distribution.json` injected and SHA-256 `latest.json` manifests generated. Pass `--only vscode|orca|desktop` to build a single target.
+
 ## License
 
 MIT

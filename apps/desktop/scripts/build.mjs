@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { isBuiltin } from "node:module";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -51,7 +51,7 @@ if (feedBase) {
 }
 const updateDefine = { __ORCA_UPDATE__: JSON.stringify(update) };
 const worker = path("../dist/worker.mjs");
-const updateProcess = path("../dist/update-process.mjs");
+const selfUpdate = path("../dist/self-update.mjs");
 const dshHost = path("../dist/dsh-host.mjs");
 
 await mkdir(output, { recursive: true });
@@ -75,16 +75,14 @@ await Promise.all([
     target: "node20",
     banner: nodeBanner,
   }),
-  update
-    ? build({
-        entryPoints: [path("../src/hosts/orca/update-process.ts")],
-        outfile: updateProcess,
-        bundle: true,
-        format: "esm",
-        platform: "node",
-        target: "node20",
-      })
-    : rm(updateProcess, { force: true }),
+  build({
+    entryPoints: [path("../src/hosts/orca/self-update.ts")],
+    outfile: selfUpdate,
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    target: "node20",
+  }),
   buildPanel({
     configFile: false,
     define: {

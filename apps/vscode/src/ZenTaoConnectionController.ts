@@ -5,19 +5,22 @@ import {
   type ExtensionViewState,
 } from "@zentao-workbench/protocol";
 import type { ExtensionContext } from "vscode";
+import { loadDistributionConfig } from "./distribution";
 import type { ReminderManager } from "./ReminderManager";
 import type { WorkItemService } from "./WorkItemService";
 
 export const CONNECTION_PROFILE_KEY = "zentao.connectionProfile.v1";
 declare const __DEV_TOOLKIT_DEFAULT_ZENTAO_URL__: string;
 
-export function defaultConnectionProfile() {
+export function defaultConnectionProfile(baseDir?: string) {
+  const fromDistribution = loadDistributionConfig(baseDir).defaultZenTaoUrl;
+  const fromBuild =
+    typeof __DEV_TOOLKIT_DEFAULT_ZENTAO_URL__ === "string"
+      ? __DEV_TOOLKIT_DEFAULT_ZENTAO_URL__
+      : "";
   return {
     ...DEFAULT_CONNECTION_PROFILE,
-    baseUrl:
-      typeof __DEV_TOOLKIT_DEFAULT_ZENTAO_URL__ === "string"
-        ? __DEV_TOOLKIT_DEFAULT_ZENTAO_URL__
-        : "",
+    baseUrl: fromDistribution || fromBuild,
   };
 }
 

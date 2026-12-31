@@ -6,7 +6,23 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { registerOpenCodePlugin } from "./opencode.js";
+import {
+  type RepackOptions,
+  type RepackResult,
+  type RepackTarget,
+  repackOrcaArchiveBytes,
+  repackVsixBytes,
+  runRepack,
+} from "./repack.js";
 import { extractTarGz } from "./tar.js";
+
+export {
+  type RepackOptions,
+  type RepackResult,
+  type RepackTarget,
+  repackOrcaArchiveBytes,
+  repackVsixBytes,
+};
 
 export const REPO = "kairyou/zentao-workbench";
 export const SUPPORTED_CLIENTS = ["orca", "paseo", "dsh", "opencode", "vscode"] as const;
@@ -73,12 +89,59 @@ export function defaultInstallDir(client: Exclude<ClientTarget, "vscode">): stri
   return join(homedir(), ".zentao-workbench", "plugins", client);
 }
 
+const VALID_REPACK_TARGETS = new Set<RepackTarget>(["all", "vscode", "orca", "desktop"]);
+
 export function parseCliArgs(
   argv: readonly string[],
-): { command: "help" } | { command: "install"; options: InstallOptions } {
+):
+  | { command: "help" }
+  | { command: "install"; options: InstallOptions }
+  | { command: "repack"; options: RepackOptions } {
   const args = [...argv];
   if (args.length === 0 || args.includes("-h") || args.includes("--help")) {
     return { command: "help" };
+  }
+  if (args[0] === "repack") {
+    args.shift();
+    let out = "";
+    const options: Omit<RepackOptions, "out"> = {};
+    for (let i = 0; i < args.length; i++) {
+      const flag = args[i];
+      const takeValue = () => {
+        const value = args[++i];
+        if (!value || value.startsWith("-")) throw new Error(`Missing value for ${flag}`);
+        return value;
+      };
+      if (flag === "--out" || flag === "-o") out = takeValue();
+      else if (flag === "--only") {
+        const target = takeValue() as RepackTarget;
+        if (!VALID_REPACK_TARGETS.has(target)) {
+          throw new Error(
+            `Unsupported --only target "${target}". Choose one of: all, vscode, orca, desktop`,
+          );
+        }
+        options.only = target;
+      } else if (flag === "--version" || flag === "-v") options.version = takeValue();
+      else if (flag === "--base-url") options.baseUrl = takeValue();
+      else if (flag === "--vscode-feed-url") options.vscodeFeedUrl = takeValue();
+      else if (flag === "--vscode-filename") options.vscodeFilename = takeValue();
+      else if (flag === "--vscode-id") options.vscodeId = takeValue();
+      else if (flag === "--vscode-version") options.vscodeVersion = takeValue();
+      else if (flag === "--default-zentao-url") options.defaultZenTaoUrl = takeValue();
+      else if (flag === "--default-gateway-url") options.defaultGatewayUrl = takeValue();
+      else if (flag === "--default-model-field") options.defaultModelField = takeValue();
+      else if (flag === "--orca-update-base") options.orcaUpdateBase = takeValue();
+      else if (flag === "--build") {
+        const raw = takeValue();
+        const parsed = Number(raw);
+        if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+          throw new Error(`Invalid --build "${raw}". Expected a positive integer.`);
+        }
+        options.build = parsed;
+      } else throw new Error(`Unknown option: ${flag}`);
+    }
+    if (!out) throw new Error("Missing required option: --out <dir>");
+    return { command: "repack", options: { out, ...options } };
   }
   if (args[0] === "install") args.shift();
   const rawClient = args.shift();
@@ -115,6 +178,7 @@ export function formatHelp(): string {
     "",
     "Usage:",
     "  npx @zentao-workbench/cli install <client> [options]",
+    "  npx @zentao-workbench/cli repack --out <dir> [options]",
     "",
     "Clients:",
     "  orca       Install ZenTao Workbench plugin into Orca",
@@ -123,7 +187,7 @@ export function formatHelp(): string {
     "  opencode   Register ZenTao Workbench plugin in OpenCode Desktop",
     "  vscode     Install ZenTao Workbench VSIX into VS Code / Cursor / Windsurf",
     "",
-    "Options:",
+    "Install options:",
     "  --version <tag>    Release tag (default: bundled package, or latest)",
     "  --from <file>      Install from local .tar.gz or .vsix file (offline)",
     "  --base-url <url>   Custom release download mirror base URL",
@@ -133,6 +197,19 @@ export function formatHelp(): string {
     "  --config <path>    OpenCode config file path (for opencode)",
     "  --editor <cmd>     Editor CLI command (default: code; e.g., cursor, windsurf)",
     "  --dry-run          Show planned actions without writing files or running host CLI",
+    "",
+    "Repack options (repackage bundled artifacts with custom update feed & defaults):",
+    "  --out <dir>                 Output directory (required)",
+    "  --only <target>             all | vscode | orca | desktop (default: all)",
+    "  --vscode-feed-url <url>     Custom VS Code latest.json URL injected into dist/distribution.json",
+    "  --vscode-filename <name>    Output VSIX filename (default: zentao-workbench.vsix)",
+    "  --vscode-id <pub.name>      Override VS Code extension publisher.name",
+    "  --vscode-version <x.y.z>    Override VS Code extension version",
+    "  --default-zentao-url <url>  Default ZenTao URL injected into VS Code extension",
+    "  --default-gateway-url <url> Default AI commit gateway URL in VS Code package.json",
+    "  --default-model-field <f>   Default model field name in VS Code package.json",
+    "  --orca-update-base <url/>   Custom Orca update base URL (must end with '/')",
+    "  --build <n>                 Monotonic build number for Orca updates",
   ].join("\n");
 }
 
@@ -394,4 +471,24 @@ export async function installClient(
   log(`Installed ZenTao Workbench for ${options.client} (${targetDir}).`);
   log(postInstallHint(options.client, targetDir));
   return { source: loaded.source, targetPath: targetDir };
+}
+
+export async function repackClients(
+  options: RepackOptions,
+  log: (line: string) => void = console.log,
+): Promise<RepackResult> {
+  return runRepack(
+    options,
+    async (client) => {
+      const source = resolvePackageSource({
+        client,
+        version: options.version,
+        baseUrl: options.baseUrl,
+        bundledDir: options.bundledDir,
+      });
+      const loaded = await loadPackageBytes(source);
+      return loaded.bytes;
+    },
+    log,
+  );
 }

@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, normalize, sep } from "node:path";
-import { gunzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 
 const MAX_EXTRACTED_BYTES = 64 * 1024 * 1024;
 const MAX_ENTRIES = 500;
@@ -9,6 +9,7 @@ export interface TarEntry {
   path: string;
   type: "file" | "directory";
   data: Uint8Array;
+  mode?: number;
 }
 
 function readString(buffer: Uint8Array, start: number, length: number): string {
@@ -67,11 +68,13 @@ export function parseTarGz(archiveBytes: Uint8Array): TarEntry[] {
       throw new Error(`Unsupported tar entry type "${typeFlag}" for ${fullName}`);
     }
 
+    const mode = readOctal(header, 100, 8) || (typeFlag === "5" ? 0o755 : 0o644);
     const safePath = sanitizeArchivePath(fullName);
     entries.push({
       path: safePath,
       type: typeFlag === "5" ? "directory" : "file",
       data: typeFlag === "5" ? new Uint8Array(0) : tar.subarray(dataStart, dataEnd),
+      mode,
     });
 
     totalBytes += size;
@@ -104,4 +107,48 @@ export async function extractTarGz(archiveBytes: Uint8Array, destination: string
   }
 
   return written;
+}
+
+/** Creates a gzipped POSIX ustar tar archive from file entries. */
+export function createTarGz(entries: readonly TarEntry[], mtime = new Date()): Uint8Array {
+  const blocks: Buffer[] = [];
+  const octal = (value: number, length: number) =>
+    `${value.toString(8).padStart(length - 1, "0")}\0`;
+
+  for (const entry of entries) {
+    if (entry.type === "directory") continue;
+    const safePath = sanitizeArchivePath(entry.path);
+    const header = Buffer.alloc(512);
+    let name = safePath;
+    let prefix = "";
+    if (Buffer.byteLength(name, "utf8") > 100) {
+      const cut = name.lastIndexOf("/");
+      if (cut < 0) throw new Error(`Tar path too long: ${safePath}`);
+      prefix = name.slice(0, cut);
+      name = name.slice(cut + 1);
+      if (Buffer.byteLength(name, "utf8") > 100 || Buffer.byteLength(prefix, "utf8") > 155) {
+        throw new Error(`Tar path too long: ${safePath}`);
+      }
+    }
+    const mode = entry.mode ?? (safePath.endsWith(".sh") ? 0o755 : 0o644);
+    const data = Buffer.from(entry.data);
+    header.write(name, 0, 100, "utf8");
+    header.write(octal(mode, 8), 100, "ascii");
+    header.write(octal(0, 8), 108, "ascii");
+    header.write(octal(0, 8), 116, "ascii");
+    header.write(octal(data.length, 12), 124, "ascii");
+    header.write(octal(Math.floor(mtime.getTime() / 1000), 12), 136, "ascii");
+    header.write("        ", 148, "ascii");
+    header.write("0", 156, "ascii");
+    header.write("ustar\0", 257, "ascii");
+    header.write("00", 263, "ascii");
+    if (prefix) header.write(prefix, 345, 155, "utf8");
+    let sum = 0;
+    for (const byte of header) sum += byte;
+    header.write(`${sum.toString(8).padStart(6, "0")}\0 `, 148, "ascii");
+    blocks.push(header, data, Buffer.alloc((512 - (data.length % 512)) % 512));
+  }
+
+  blocks.push(Buffer.alloc(1024));
+  return new Uint8Array(gzipSync(Buffer.concat(blocks)));
 }

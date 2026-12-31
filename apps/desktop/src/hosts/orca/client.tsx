@@ -1,5 +1,5 @@
 import "tdesign-react/es/style/index.css";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "tdesign-react";
 import { SharedPanel } from "../../panel/SharedPanel";
@@ -26,17 +26,36 @@ function subscribeToOrcaTheme(change: () => void) {
 function OrcaPanel() {
   const updates = useRef<UpdateController>(null);
   const [checking, setChecking] = useState(false);
+  const [pluginVersion, setPluginVersion] = useState(__ORCA_PLUGIN_VERSION__);
+  const [updateEnabled, setUpdateEnabled] = useState(__ORCA_UPDATE_ENABLED__);
   const dark = useSyncExternalStore(subscribeToOrcaTheme, () =>
     document.documentElement.classList.contains("dark"),
   );
+
+  useEffect(() => {
+    let active = true;
+    void window.orca.host
+      .call("plugin.request", { name: "zentao.plugin.meta", timeoutMs: 5_000 })
+      .then(({ output }) => {
+        if (!active || !output || typeof output !== "object") return;
+        const meta = output as { version?: unknown; updateEnabled?: unknown };
+        if (typeof meta.version === "string" && meta.version) setPluginVersion(meta.version);
+        if (typeof meta.updateEnabled === "boolean") setUpdateEnabled(meta.updateEnabled);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <SharedPanel
       transport={transport}
       colorScheme={dark ? "dark" : "light"}
       settingsHeaderActions={
         <>
-          <span className="settings-version-badge">版本 {__ORCA_PLUGIN_VERSION__}</span>
-          {__ORCA_UPDATE_ENABLED__ ? (
+          <span className="settings-version-badge">版本 {pluginVersion}</span>
+          {updateEnabled ? (
             <Button
               variant="outline"
               size="small"
@@ -53,9 +72,7 @@ function OrcaPanel() {
         </>
       }
       footer={
-        __ORCA_UPDATE_ENABLED__
-          ? (notify) => <UpdateBanner ref={updates} notify={notify} />
-          : undefined
+        updateEnabled ? (notify) => <UpdateBanner ref={updates} notify={notify} /> : undefined
       }
     />
   );
