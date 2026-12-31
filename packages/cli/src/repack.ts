@@ -246,12 +246,47 @@ export function repackVsixBytes(
   };
 }
 
+export interface DesktopPackageEntry {
+  version: string;
+  archive: string;
+  sha256: string;
+  build?: number;
+  latestArchive?: string;
+}
+
+export interface DesktopUpdateManifest {
+  schemaVersion: 1;
+  version: string;
+  build: number;
+  archive: string;
+  sha256: string;
+  packages: Partial<Record<"orca" | "paseo" | "dsh" | "opencode", DesktopPackageEntry>>;
+}
+
+function readArchiveVersion(archiveBytes: Uint8Array, manifestFile: string): string | undefined {
+  try {
+    const entries = parseTarGz(archiveBytes);
+    const entry = entries.find((item) => item.type === "file" && item.path === manifestFile);
+    if (!entry) return undefined;
+    const parsed = JSON.parse(Buffer.from(entry.data).toString("utf8")) as { version?: unknown };
+    return typeof parsed.version === "string" && parsed.version.trim()
+      ? parsed.version.trim()
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function repackOrcaArchiveBytes(
   archiveBytes: Uint8Array,
   options: Pick<RepackOptions, "orcaUpdateBase" | "build">,
 ): {
   archiveBytes: Uint8Array;
+  sourceVersion: string;
+  orcaVersion: string;
+  sha256: string;
   versionedFilename?: string;
+  manifest?: DesktopUpdateManifest;
   manifestJson?: string;
 } {
   const updateBase = options.orcaUpdateBase
@@ -273,14 +308,21 @@ export function repackOrcaArchiveBytes(
     throw new Error("Invalid Orca archive: missing orca-plugin.json");
   }
 
+  const parsedManifest = JSON.parse(Buffer.from(manifestEntry.data).toString("utf8")) as {
+    version?: string;
+  };
+  const sourceVersion =
+    typeof parsedManifest.version === "string" && parsedManifest.version.trim()
+      ? parsedManifest.version.trim()
+      : "0.0.0";
+  let orcaVersion = sourceVersion;
+
   if (build !== undefined) {
-    const manifest = JSON.parse(Buffer.from(manifestEntry.data).toString("utf8")) as {
-      version?: string;
-    };
-    if (typeof manifest.version === "string" && /\.\d+$/.test(manifest.version)) {
-      manifest.version = manifest.version.replace(/\.\d+$/, `.${build}`);
+    if (typeof parsedManifest.version === "string" && /\.\d+$/.test(parsedManifest.version)) {
+      orcaVersion = parsedManifest.version.replace(/\.\d+$/, `.${build}`);
+      parsedManifest.version = orcaVersion;
       manifestEntry.data = new Uint8Array(
-        Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`, "utf8"),
+        Buffer.from(`${JSON.stringify(parsedManifest, null, 2)}\n`, "utf8"),
       );
     }
   }
@@ -294,22 +336,37 @@ export function repackOrcaArchiveBytes(
   }
 
   const repacked = createTarGz(entries);
+  const sha256 = sha256Hex(repacked);
   if (!updateBase || build === undefined) {
-    return { archiveBytes: repacked };
+    return { archiveBytes: repacked, sourceVersion, orcaVersion, sha256 };
   }
 
   const versionedFilename = `zentao-workbench-orca-build-${build}.tar.gz`;
-  const latestManifest = {
+  const manifest: DesktopUpdateManifest = {
     schemaVersion: 1,
+    version: sourceVersion,
     build,
     archive: versionedFilename,
-    sha256: sha256Hex(repacked),
+    sha256,
+    packages: {
+      orca: {
+        version: orcaVersion,
+        build,
+        archive: versionedFilename,
+        latestArchive: "zentao-workbench-orca.tar.gz",
+        sha256,
+      },
+    },
   };
 
   return {
     archiveBytes: repacked,
+    sourceVersion,
+    orcaVersion,
+    sha256,
     versionedFilename,
-    manifestJson: `${JSON.stringify(latestManifest, null, 2)}\n`,
+    manifest,
+    manifestJson: `${JSON.stringify(manifest, null, 2)}\n`,
   };
 }
 
@@ -338,7 +395,7 @@ export async function runRepack(
     log(`Wrote VS Code update manifest -> ${manifestPath}`);
   }
 
-  if (only === "all" || only === "orca") {
+  if (only === "orca") {
     const raw = await loadClientBytes("orca");
     const result = repackOrcaArchiveBytes(raw, options);
     const orcaDir = join(outDir, "orca");
@@ -362,12 +419,51 @@ export async function runRepack(
   if (only === "all" || only === "desktop") {
     const desktopDir = join(outDir, "desktop");
     await mkdir(desktopDir, { recursive: true });
+
+    const orcaRaw = await loadClientBytes("orca");
+    const orcaResult = repackOrcaArchiveBytes(orcaRaw, options);
+    const orcaLatest = join(desktopDir, "zentao-workbench-orca.tar.gz");
+    await writeFile(orcaLatest, orcaResult.archiveBytes);
+    written.push(orcaLatest);
+    if (orcaResult.versionedFilename) {
+      const versionedPath = join(desktopDir, orcaResult.versionedFilename);
+      await writeFile(versionedPath, orcaResult.archiveBytes);
+      written.push(versionedPath);
+      log(`Repacked Orca plugin -> ${versionedPath}`);
+    } else {
+      log(`Exported Orca plugin -> ${orcaLatest}`);
+    }
+
+    const packages: DesktopUpdateManifest["packages"] = {
+      ...(orcaResult.manifest?.packages ?? {}),
+    };
     for (const client of ["paseo", "dsh", "opencode"] as const) {
       const raw = await loadClientBytes(client);
-      const dest = join(desktopDir, `zentao-workbench-${client}.tar.gz`);
+      const filename = `zentao-workbench-${client}.tar.gz`;
+      const dest = join(desktopDir, filename);
       await writeFile(dest, raw);
       written.push(dest);
       log(`Exported ${client} plugin -> ${dest}`);
+      const pkgVersion =
+        client === "paseo"
+          ? orcaResult.sourceVersion
+          : (readArchiveVersion(raw, "package.json") ?? orcaResult.sourceVersion);
+      packages[client] = {
+        version: pkgVersion,
+        archive: filename,
+        sha256: sha256Hex(raw),
+      };
+    }
+
+    if (orcaResult.manifest) {
+      const unified: DesktopUpdateManifest = {
+        ...orcaResult.manifest,
+        packages,
+      };
+      const manifestPath = join(desktopDir, "latest.json");
+      await writeFile(manifestPath, `${JSON.stringify(unified, null, 2)}\n`, "utf8");
+      written.push(manifestPath);
+      log(`Wrote desktop update manifest -> ${manifestPath}`);
     }
   }
 

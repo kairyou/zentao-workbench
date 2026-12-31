@@ -18,6 +18,29 @@ const release = {
 
 it("accepts only newer builds and exact archive names", () => {
   expect(parseUpdate(release, 256)).toEqual(release);
+  // Multi-client unified latest.json remains backward-compatible with Orca updater.
+  expect(
+    parseUpdate(
+      {
+        ...release,
+        version: "0.1.8",
+        packages: {
+          orca: {
+            version: "0.1.257",
+            build: 257,
+            archive: release.archive,
+            sha256: release.sha256,
+          },
+          paseo: {
+            version: "0.1.8",
+            archive: "zentao-workbench-paseo.tar.gz",
+            sha256: release.sha256,
+          },
+        },
+      },
+      256,
+    ),
+  ).toEqual(release);
   expect(parseUpdate(release, 257)).toBeUndefined();
   expect(parseUpdate(release, 258)).toBeUndefined();
   expect(() => parseUpdate({ ...release, archive: "../other.tar.gz" }, 256)).toThrow(

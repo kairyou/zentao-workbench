@@ -66,19 +66,49 @@ if (feedBase) {
   const archive = "zentao-workbench-orca.tar.gz";
   const build = Number(process.env.BUILD_NUMBER);
   if (!Number.isSafeInteger(build) || build <= 0) throw new Error("Invalid build number");
+  const pkgVersion = JSON.parse(readFileSync(join(appDir, "package.json"), "utf8")).version;
+  const orcaManifest = JSON.parse(readFileSync(join(appDir, "dist", "orca-plugin.json"), "utf8"));
   const versionedArchive = `zentao-workbench-orca-build-${build}.tar.gz`;
   copyFileSync(join(out, archive), join(out, versionedArchive));
-  const payload = JSON.stringify({
-    schemaVersion: 1,
-    build,
-    archive: versionedArchive,
-    sha256: createHash("sha256")
-      .update(readFileSync(join(out, archive)))
-      .digest("hex"),
-  });
-  writeFileSync(
-    join(out, "latest.json"),
-    `${payload}
-`,
+  const hashOf = (file) =>
+    createHash("sha256")
+      .update(readFileSync(join(out, file)))
+      .digest("hex");
+  const orcaSha = hashOf(archive);
+  const payload = JSON.stringify(
+    {
+      schemaVersion: 1,
+      version: pkgVersion,
+      build,
+      archive: versionedArchive,
+      sha256: orcaSha,
+      packages: {
+        orca: {
+          version: orcaManifest.version,
+          build,
+          archive: versionedArchive,
+          latestArchive: archive,
+          sha256: orcaSha,
+        },
+        paseo: {
+          version: pkgVersion,
+          archive: "zentao-workbench-paseo.tar.gz",
+          sha256: hashOf("zentao-workbench-paseo.tar.gz"),
+        },
+        dsh: {
+          version: pkgVersion,
+          archive: "zentao-workbench-dsh.tar.gz",
+          sha256: hashOf("zentao-workbench-dsh.tar.gz"),
+        },
+        opencode: {
+          version: pkgVersion,
+          archive: "zentao-workbench-opencode.tar.gz",
+          sha256: hashOf("zentao-workbench-opencode.tar.gz"),
+        },
+      },
+    },
+    null,
+    2,
   );
+  writeFileSync(join(out, "latest.json"), `${payload}\n`);
 }

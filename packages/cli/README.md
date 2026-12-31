@@ -41,7 +41,7 @@ npx @zentao-workbench/cli repack \
   --build 42
 ```
 
-This writes ready-to-upload outputs under `<out>/vscode/`, `<out>/orca/`, and `<out>/desktop/` (Paseo, DSH, OpenCode archives) with `distribution.json` injected and SHA-256 `latest.json` manifests generated. Pass `--only vscode|orca|desktop` to build a single target.
+This writes ready-to-upload outputs under `<out>/vscode/` and `<out>/desktop/` (Orca, Paseo, DSH, and OpenCode archives plus a unified `latest.json` covering all desktop packages with SHA-256 digests). Pass `--only vscode|desktop|orca` to build a single target.
 
 ## License
 

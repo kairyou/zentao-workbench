@@ -7,6 +7,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { registerOpenCodePlugin } from "./opencode.js";
 import {
+  type DesktopPackageEntry,
+  type DesktopUpdateManifest,
   type RepackOptions,
   type RepackResult,
   type RepackTarget,
@@ -17,6 +19,8 @@ import {
 import { extractTarGz } from "./tar.js";
 
 export {
+  type DesktopPackageEntry,
+  type DesktopUpdateManifest,
   type RepackOptions,
   type RepackResult,
   type RepackTarget,

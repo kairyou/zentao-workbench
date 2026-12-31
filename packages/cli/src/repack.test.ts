@@ -145,11 +145,22 @@ describe("repackOrcaArchiveBytes", () => {
     expect(result.versionedFilename).toBe("zentao-workbench-orca-build-312.tar.gz");
     expect(result.manifestJson).toBeDefined();
     const latest = JSON.parse(result.manifestJson ?? "{}");
+    const expectedSha = createHash("sha256").update(result.archiveBytes).digest("hex");
     expect(latest).toEqual({
       schemaVersion: 1,
+      version: "0.1.6",
       build: 312,
       archive: "zentao-workbench-orca-build-312.tar.gz",
-      sha256: createHash("sha256").update(result.archiveBytes).digest("hex"),
+      sha256: expectedSha,
+      packages: {
+        orca: {
+          version: "0.1.312",
+          build: 312,
+          archive: "zentao-workbench-orca-build-312.tar.gz",
+          latestArchive: "zentao-workbench-orca.tar.gz",
+          sha256: expectedSha,
+        },
+      },
     });
 
     const entries = parseTarGz(result.archiveBytes);
@@ -209,10 +220,15 @@ describe("parseCliArgs and repackClients end-to-end", () => {
     await writeFile(join(bundledDir, "zentao-workbench.vsix"), buildSampleVsix());
     await writeFile(join(bundledDir, "zentao-workbench-orca.tar.gz"), buildSampleOrcaArchive());
     for (const client of ["paseo", "dsh", "opencode"] as const) {
+      const manifestName = client === "paseo" ? "paseo-plugin.json" : "package.json";
       await writeFile(
         join(bundledDir, `zentao-workbench-${client}.tar.gz`),
         createTarGz([
-          { path: "plugin.json", type: "file", data: new Uint8Array(Buffer.from("{}")) },
+          {
+            path: manifestName,
+            type: "file",
+            data: new Uint8Array(Buffer.from(JSON.stringify({ version: "0.1.6" }))),
+          },
         ]),
       );
     }
@@ -234,8 +250,20 @@ describe("parseCliArgs and repackClients end-to-end", () => {
       await readFile(join(outDir, "vscode", "latest.json"), "utf8"),
     );
     expect(vscodeManifest.extensionId).toBe("kairyou.zentao-workbench");
-    const orcaManifest = JSON.parse(await readFile(join(outDir, "orca", "latest.json"), "utf8"));
-    expect(orcaManifest.build).toBe(42);
+    const desktopManifest = JSON.parse(
+      await readFile(join(outDir, "desktop", "latest.json"), "utf8"),
+    );
+    expect(desktopManifest.version).toBe("0.1.6");
+    expect(desktopManifest.build).toBe(42);
+    expect(Object.keys(desktopManifest.packages).sort()).toEqual([
+      "dsh",
+      "opencode",
+      "orca",
+      "paseo",
+    ]);
+    expect(desktopManifest.packages.paseo.archive).toBe("zentao-workbench-paseo.tar.gz");
+    expect(desktopManifest.packages.dsh.version).toBe("0.1.6");
+    expect(await readFile(join(outDir, "desktop", "zentao-workbench-orca.tar.gz"))).toBeTruthy();
     expect(await readFile(join(outDir, "desktop", "zentao-workbench-paseo.tar.gz"))).toBeTruthy();
     expect(await readFile(join(outDir, "desktop", "zentao-workbench-dsh.tar.gz"))).toBeTruthy();
     expect(
