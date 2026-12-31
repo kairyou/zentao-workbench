@@ -93,7 +93,7 @@ export function defaultInstallDir(client: Exclude<ClientTarget, "vscode">): stri
   return join(homedir(), ".zentao-workbench", "plugins", client);
 }
 
-const VALID_REPACK_TARGETS = new Set<RepackTarget>(["all", "vscode", "orca", "desktop"]);
+const VALID_REPACK_TARGETS = new Set<RepackTarget>(["vscode", "desktop"]);
 
 export function parseCliArgs(
   argv: readonly string[],
@@ -107,8 +107,15 @@ export function parseCliArgs(
   }
   if (args[0] === "repack") {
     args.shift();
+    const rawTarget = args.shift();
+    if (!rawTarget || !VALID_REPACK_TARGETS.has(rawTarget as RepackTarget)) {
+      throw new Error(
+        `Unsupported repack target "${rawTarget ?? ""}". Choose one of: vscode, desktop`,
+      );
+    }
+    const target = rawTarget as RepackTarget;
     let out = "";
-    const options: Omit<RepackOptions, "out"> = {};
+    const options: Omit<RepackOptions, "target" | "out"> = {};
     for (let i = 0; i < args.length; i++) {
       const flag = args[i];
       const takeValue = () => {
@@ -117,24 +124,13 @@ export function parseCliArgs(
         return value;
       };
       if (flag === "--out" || flag === "-o") out = takeValue();
-      else if (flag === "--only") {
-        const target = takeValue() as RepackTarget;
-        if (!VALID_REPACK_TARGETS.has(target)) {
-          throw new Error(
-            `Unsupported --only target "${target}". Choose one of: all, vscode, orca, desktop`,
-          );
-        }
-        options.only = target;
-      } else if (flag === "--version" || flag === "-v") options.version = takeValue();
+      else if (flag === "--version" || flag === "-v") options.version = takeValue();
       else if (flag === "--base-url") options.baseUrl = takeValue();
-      else if (flag === "--vscode-feed-url") options.vscodeFeedUrl = takeValue();
-      else if (flag === "--vscode-filename") options.vscodeFilename = takeValue();
-      else if (flag === "--vscode-id") options.vscodeId = takeValue();
-      else if (flag === "--vscode-version") options.vscodeVersion = takeValue();
-      else if (flag === "--default-zentao-url") options.defaultZenTaoUrl = takeValue();
-      else if (flag === "--default-gateway-url") options.defaultGatewayUrl = takeValue();
-      else if (flag === "--default-model-field") options.defaultModelField = takeValue();
-      else if (flag === "--orca-update-base") options.orcaUpdateBase = takeValue();
+      else if (flag === "--update-url") options.updateUrl = takeValue();
+      else if (flag === "--id") options.id = takeValue();
+      else if (flag === "--zentao-url") options.zentaoUrl = takeValue();
+      else if (flag === "--gateway-url") options.gatewayUrl = takeValue();
+      else if (flag === "--model-field") options.modelField = takeValue();
       else if (flag === "--build") {
         const raw = takeValue();
         const parsed = Number(raw);
@@ -145,7 +141,7 @@ export function parseCliArgs(
       } else throw new Error(`Unknown option: ${flag}`);
     }
     if (!out) throw new Error("Missing required option: --out <dir>");
-    return { command: "repack", options: { out, ...options } };
+    return { command: "repack", options: { target, out, ...options } };
   }
   if (args[0] === "install") args.shift();
   const rawClient = args.shift();
@@ -182,7 +178,7 @@ export function formatHelp(): string {
     "",
     "Usage:",
     "  npx @zentao-workbench/cli install <client> [options]",
-    "  npx @zentao-workbench/cli repack --out <dir> [options]",
+    "  npx @zentao-workbench/cli repack <vscode|desktop> --out <dir> [options]",
     "",
     "Clients:",
     "  orca       Install ZenTao Workbench plugin into Orca",
@@ -203,17 +199,13 @@ export function formatHelp(): string {
     "  --dry-run          Show planned actions without writing files or running host CLI",
     "",
     "Repack options (repackage bundled artifacts with custom update feed & defaults):",
-    "  --out <dir>                 Output directory (required)",
-    "  --only <target>             all | vscode | orca | desktop (default: all)",
-    "  --vscode-feed-url <url>     Custom VS Code latest.json URL injected into dist/distribution.json",
-    "  --vscode-filename <name>    Output VSIX filename (default: zentao-workbench.vsix)",
-    "  --vscode-id <pub.name>      Override VS Code extension publisher.name",
-    "  --vscode-version <x.y.z>    Override VS Code extension version",
-    "  --default-zentao-url <url>  Default ZenTao URL injected into VS Code extension",
-    "  --default-gateway-url <url> Default AI commit gateway URL in VS Code package.json",
-    "  --default-model-field <f>   Default model field name in VS Code package.json",
-    "  --orca-update-base <url/>   Custom Orca update base URL (must end with '/')",
-    "  --build <n>                 Monotonic build number for Orca updates",
+    "  --out <dir>           Output directory (required)",
+    "  --update-url <url>    Update feed base URL (or VS Code latest.json URL)",
+    "  --build <n>           Monotonic build number (patches version to x.y.<n>)",
+    "  --id <pub.name>       Override VS Code publisher.name (outputs <name>.vsix)",
+    "  --zentao-url <url>    Default ZenTao URL (for vscode)",
+    "  --gateway-url <url>   Default AI commit gateway URL (for vscode)",
+    "  --model-field <name>  Default model field name (for vscode)",
   ].join("\n");
 }
 

@@ -31,17 +31,23 @@ npx @zentao-workbench/cli install vscode
 Teams hosting a private HTTP(S) update server can repackage the bundled artifacts directly from npm without cloning or compiling the repository:
 
 ```bash
-npx @zentao-workbench/cli repack \
-  --out ./dist/mirror \
-  --vscode-feed-url https://updates.example.com/vscode/latest.json \
-  --default-zentao-url https://zentao.example.com \
-  --default-gateway-url https://gateway.example.com/v1 \
-  --default-model-field route_name \
-  --orca-update-base https://updates.example.com/orca/ \
+# VS Code extension -> dist/vscode/{zentao-workbench.vsix, latest.json}
+npx @zentao-workbench/cli repack vscode \
+  --out ./dist/vscode \
+  --update-url https://updates.example.com/vscode/ \
+  --build 42 \
+  --zentao-url https://zentao.example.com \
+  --gateway-url https://gateway.example.com/v1 \
+  --model-field route_name
+
+# Desktop plugins (Orca, Paseo, DSH, OpenCode) + unified latest.json -> dist/desktop/
+npx @zentao-workbench/cli repack desktop \
+  --out ./dist/desktop \
+  --update-url https://updates.example.com/desktop/ \
   --build 42
 ```
 
-This writes ready-to-upload outputs under `<out>/vscode/` and `<out>/desktop/` (Orca, Paseo, DSH, and OpenCode archives plus a unified `latest.json` covering all desktop packages with SHA-256 digests). Pass `--only vscode|desktop|orca` to build a single target.
+Pass `--id <publisher>.<name>` on `repack vscode` if you need to preserve an existing custom extension ID (automatically outputs `<name>.vsix`).
 
 ## License
 

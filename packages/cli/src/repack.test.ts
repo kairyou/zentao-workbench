@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -16,11 +16,20 @@ afterEach(async () => {
   }
 });
 
+function requireEntry<T extends { path: string; data: Uint8Array }>(
+  entries: readonly T[],
+  path: string,
+): Uint8Array {
+  const found = entries.find((e) => e.path === path);
+  if (!found) throw new Error(`Missing archive entry: ${path}`);
+  return found.data;
+}
+
 function buildSampleVsix(): Uint8Array {
   const pkg = {
     name: "zentao-workbench",
     publisher: "kairyou",
-    version: "0.1.6",
+    version: "0.1.7",
     engines: { vscode: "^1.96.0" },
     contributes: {
       configuration: {
@@ -35,7 +44,7 @@ function buildSampleVsix(): Uint8Array {
     '<?xml version="1.0" encoding="utf-8"?>',
     '<PackageManifest Version="2.0.0">',
     "  <Metadata>",
-    '    <Identity Language="en-US" Id="zentao-workbench" Version="0.1.6" Publisher="kairyou"/>',
+    '    <Identity Language="en-US" Id="zentao-workbench" Version="0.1.7" Publisher="kairyou"/>',
     "  </Metadata>",
     "</PackageManifest>",
   ].join("\n");
@@ -52,34 +61,28 @@ function buildSampleOrcaArchive(): Uint8Array {
       path: "orca-plugin.json",
       type: "file",
       data: new Uint8Array(
-        Buffer.from(JSON.stringify({ id: "zentao-workbench", version: "0.1.6" })),
+        Buffer.from(JSON.stringify({ id: "zentao-workbench", version: "0.1.7" })),
       ),
     },
     { path: "worker.mjs", type: "file", data: new Uint8Array(Buffer.from("// worker")) },
-    { path: "self-update.mjs", type: "file", data: new Uint8Array(Buffer.from("// self-update")) },
+    {
+      path: "self-update.mjs",
+      type: "file",
+      data: new Uint8Array(Buffer.from("// self-update")),
+    },
     { path: "panel/index.html", type: "file", data: new Uint8Array(Buffer.from("<html/>")) },
   ]);
 }
 
-function requireEntry<T extends { path: string; data: Uint8Array }>(
-  entries: readonly T[],
-  path: string,
-): Uint8Array {
-  const found = entries.find((e) => e.path === path);
-  if (!found) throw new Error(`Missing archive entry: ${path}`);
-  return found.data;
-}
-
 describe("repackVsixBytes", () => {
-  it("injects distribution.json, patches package defaults/identity/manifest XML, and emits sha256 latest.json", () => {
+  it("resolves directory updateUrl, derives <name>.vsix from --id, applies --build, and writes distribution.json", () => {
     const result = repackVsixBytes(buildSampleVsix(), {
-      vscodeFeedUrl: "https://updates.example.com/vscode/latest.json",
-      vscodeFilename: "custom-toolkit.vsix",
-      vscodeId: "acme-tools.custom-toolkit",
-      vscodeVersion: "0.1.258",
-      defaultZenTaoUrl: "https://zentao.example.com",
-      defaultGatewayUrl: "https://gateway.example.com/v1",
-      defaultModelField: "route_name",
+      updateUrl: "https://updates.example.com/vscode/",
+      id: "acme-tools.custom-toolkit",
+      build: 258,
+      zentaoUrl: "https://zentao.example.com/",
+      gatewayUrl: "https://gateway.example.com/v1/",
+      modelField: "route_name",
     });
 
     expect(result.filename).toBe("custom-toolkit.vsix");
@@ -121,24 +124,21 @@ describe("repackVsixBytes", () => {
     expect(xml).toContain('Version="0.1.258"');
   });
 
-  it("rejects unsafe filenames, malformed IDs, and credentialed URLs", () => {
+  it("rejects malformed IDs and credentialed URLs", () => {
     const sample = buildSampleVsix();
-    expect(() => repackVsixBytes(sample, { vscodeFilename: "../evil.vsix" })).toThrow(
-      /Invalid --vscode-filename/,
-    );
-    expect(() => repackVsixBytes(sample, { vscodeId: "no-dot" })).toThrow(/Invalid --vscode-id/);
+    expect(() => repackVsixBytes(sample, { id: "no-dot" })).toThrow(/Invalid --id/);
     expect(() =>
       repackVsixBytes(sample, {
-        vscodeFeedUrl: "https://user:pass@updates.example.com/latest.json",
+        updateUrl: "https://user:pass@updates.example.com/latest.json",
       }),
-    ).toThrow(/Invalid --vscode-feed-url/);
+    ).toThrow(/Invalid --update-url/);
   });
 });
 
 describe("repackOrcaArchiveBytes", () => {
-  it("injects distribution.json, bumps build version, preserves self-update.mjs, and emits latest.json", () => {
+  it("normalizes updateUrl trailing slash, injects distribution.json, bumps build, and emits latest.json", () => {
     const result = repackOrcaArchiveBytes(buildSampleOrcaArchive(), {
-      orcaUpdateBase: "https://updates.example.com/orca/",
+      updateUrl: "https://updates.example.com/desktop",
       build: 312,
     });
 
@@ -148,7 +148,7 @@ describe("repackOrcaArchiveBytes", () => {
     const expectedSha = createHash("sha256").update(result.archiveBytes).digest("hex");
     expect(latest).toEqual({
       schemaVersion: 1,
-      version: "0.1.6",
+      version: "0.1.7",
       build: 312,
       archive: "zentao-workbench-orca-build-312.tar.gz",
       sha256: expectedSha,
@@ -174,48 +174,82 @@ describe("repackOrcaArchiveBytes", () => {
       Buffer.from(requireEntry(entries, "distribution.json")).toString("utf8"),
     );
     expect(dist).toEqual({
-      updateBase: "https://updates.example.com/orca/",
+      updateBase: "https://updates.example.com/desktop/",
       build: 312,
     });
   });
 
-  it("validates trailing slash and build number", () => {
+  it("requires --build when --update-url is set for desktop", () => {
     const sample = buildSampleOrcaArchive();
     expect(() =>
-      repackOrcaArchiveBytes(sample, {
-        orcaUpdateBase: "https://updates.example.com/orca",
-        build: 10,
-      }),
-    ).toThrow(/must end with/);
-    expect(() =>
-      repackOrcaArchiveBytes(sample, { orcaUpdateBase: "https://updates.example.com/orca/" }),
+      repackOrcaArchiveBytes(sample, { updateUrl: "https://updates.example.com/desktop/" }),
     ).toThrow(/--build/);
   });
 });
 
 describe("parseCliArgs and repackClients end-to-end", () => {
-  it("parses repack flags and exports vscode, orca, and other desktop archives", async () => {
-    const parsed = parseCliArgs([
+  it("parses repack vscode/desktop targets and writes flat outputs directly into --out", async () => {
+    const parsedVsCode = parseCliArgs([
       "repack",
+      "vscode",
       "--out",
-      "./dist/mirror",
-      "--vscode-feed-url",
-      "https://updates.example.com/vscode/latest.json",
-      "--orca-update-base",
-      "https://updates.example.com/orca/",
+      "./dist/vscode",
+      "--update-url",
+      "https://updates.example.com/vscode/",
+      "--build",
+      "42",
+      "--id",
+      "acme.dev-toolkit",
+      "--zentao-url",
+      "https://zentao.example.com",
+      "--gateway-url",
+      "https://gw.example.com/v1",
+      "--model-field",
+      "route_name",
+    ]);
+    expect(parsedVsCode).toEqual({
+      command: "repack",
+      options: {
+        target: "vscode",
+        out: "./dist/vscode",
+        updateUrl: "https://updates.example.com/vscode/",
+        build: 42,
+        id: "acme.dev-toolkit",
+        zentaoUrl: "https://zentao.example.com",
+        gatewayUrl: "https://gw.example.com/v1",
+        modelField: "route_name",
+      },
+    });
+
+    const parsedDesktop = parseCliArgs([
+      "repack",
+      "desktop",
+      "--out",
+      "./dist/desktop",
+      "--update-url",
+      "https://updates.example.com/desktop/",
       "--build",
       "42",
     ]);
-    expect(parsed.command).toBe("repack");
-    if (parsed.command !== "repack") return;
-    expect(parsed.options.build).toBe(42);
+    expect(parsedDesktop).toEqual({
+      command: "repack",
+      options: {
+        target: "desktop",
+        out: "./dist/desktop",
+        updateUrl: "https://updates.example.com/desktop/",
+        build: 42,
+      },
+    });
+
+    expect(() => parseCliArgs(["repack", "invalid", "--out", "./x"])).toThrow(
+      /Unsupported repack target/,
+    );
 
     const dir = await mkdtemp(join(tmpdir(), "zentao-cli-repack-"));
     tempDirs.push(dir);
     const bundledDir = join(dir, "assets");
-    const outDir = join(dir, "out");
-    await writeFile(join(dir, ".keep"), "");
-    const { mkdir } = await import("node:fs/promises");
+    const vscodeOut = join(dir, "vscode");
+    const desktopOut = join(dir, "desktop");
     await mkdir(bundledDir, { recursive: true });
     await writeFile(join(bundledDir, "zentao-workbench.vsix"), buildSampleVsix());
     await writeFile(join(bundledDir, "zentao-workbench-orca.tar.gz"), buildSampleOrcaArchive());
@@ -227,33 +261,42 @@ describe("parseCliArgs and repackClients end-to-end", () => {
           {
             path: manifestName,
             type: "file",
-            data: new Uint8Array(Buffer.from(JSON.stringify({ version: "0.1.6" }))),
+            data: new Uint8Array(Buffer.from(JSON.stringify({ version: "0.1.7" }))),
           },
         ]),
       );
     }
 
-    const logs: string[] = [];
-    const result = await repackClients(
+    const vsResult = await repackClients(
       {
-        out: outDir,
+        target: "vscode",
+        out: vscodeOut,
         bundledDir,
-        vscodeFeedUrl: "https://updates.example.com/vscode/latest.json",
-        orcaUpdateBase: "https://updates.example.com/orca/",
+        updateUrl: "https://updates.example.com/vscode/",
+        id: "acme.dev-toolkit",
         build: 42,
       },
-      (line) => logs.push(line),
+      () => {},
     );
+    expect(vsResult.written).toHaveLength(2);
+    const vsManifest = JSON.parse(await readFile(join(vscodeOut, "latest.json"), "utf8"));
+    expect(vsManifest.extensionId).toBe("acme.dev-toolkit");
+    expect(vsManifest.url).toBe("./dev-toolkit.vsix");
+    expect(await readFile(join(vscodeOut, "dev-toolkit.vsix"))).toBeTruthy();
 
-    expect(result.written).toHaveLength(8);
-    const vscodeManifest = JSON.parse(
-      await readFile(join(outDir, "vscode", "latest.json"), "utf8"),
+    const desktopResult = await repackClients(
+      {
+        target: "desktop",
+        out: desktopOut,
+        bundledDir,
+        updateUrl: "https://updates.example.com/desktop/",
+        build: 42,
+      },
+      () => {},
     );
-    expect(vscodeManifest.extensionId).toBe("kairyou.zentao-workbench");
-    const desktopManifest = JSON.parse(
-      await readFile(join(outDir, "desktop", "latest.json"), "utf8"),
-    );
-    expect(desktopManifest.version).toBe("0.1.6");
+    expect(desktopResult.written).toHaveLength(6);
+    const desktopManifest = JSON.parse(await readFile(join(desktopOut, "latest.json"), "utf8"));
+    expect(desktopManifest.version).toBe("0.1.7");
     expect(desktopManifest.build).toBe(42);
     expect(Object.keys(desktopManifest.packages).sort()).toEqual([
       "dsh",
@@ -261,14 +304,10 @@ describe("parseCliArgs and repackClients end-to-end", () => {
       "orca",
       "paseo",
     ]);
-    expect(desktopManifest.packages.paseo.archive).toBe("zentao-workbench-paseo.tar.gz");
-    expect(desktopManifest.packages.dsh.version).toBe("0.1.6");
-    expect(await readFile(join(outDir, "desktop", "zentao-workbench-orca.tar.gz"))).toBeTruthy();
-    expect(await readFile(join(outDir, "desktop", "zentao-workbench-paseo.tar.gz"))).toBeTruthy();
-    expect(await readFile(join(outDir, "desktop", "zentao-workbench-dsh.tar.gz"))).toBeTruthy();
-    expect(
-      await readFile(join(outDir, "desktop", "zentao-workbench-opencode.tar.gz")),
-    ).toBeTruthy();
-    expect(logs.length).toBeGreaterThanOrEqual(7);
+    expect(await readFile(join(desktopOut, "zentao-workbench-orca.tar.gz"))).toBeTruthy();
+    expect(await readFile(join(desktopOut, "zentao-workbench-orca-build-42.tar.gz"))).toBeTruthy();
+    expect(await readFile(join(desktopOut, "zentao-workbench-paseo.tar.gz"))).toBeTruthy();
+    expect(await readFile(join(desktopOut, "zentao-workbench-dsh.tar.gz"))).toBeTruthy();
+    expect(await readFile(join(desktopOut, "zentao-workbench-opencode.tar.gz"))).toBeTruthy();
   });
 });

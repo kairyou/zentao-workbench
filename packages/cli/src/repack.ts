@@ -4,23 +4,29 @@ import { join, resolve } from "node:path";
 import { createTarGz, parseTarGz, type TarEntry } from "./tar.js";
 import { createZip, parseZip, type ZipEntry } from "./zip.js";
 
-export type RepackTarget = "all" | "vscode" | "orca" | "desktop";
+export type RepackTarget = "vscode" | "desktop";
 
 export interface RepackOptions {
+  target: RepackTarget;
   out: string;
-  only?: RepackTarget;
+  /** Remote release tag when repackaging from GitHub Releases instead of bundled assets. */
   version?: string;
+  /** Remote mirror base URL when repackaging from a custom mirror instead of bundled assets. */
   baseUrl?: string;
+  /** Internal override for unit tests. */
   bundledDir?: string;
-  vscodeFeedUrl?: string;
-  vscodeFilename?: string;
-  vscodeId?: string;
-  vscodeVersion?: string;
-  defaultZenTaoUrl?: string;
-  defaultGatewayUrl?: string;
-  defaultModelField?: string;
-  orcaUpdateBase?: string;
+  /** Update feed directory URL (or VS Code latest.json URL). */
+  updateUrl?: string;
+  /** Monotonic positive integer replacing patch version (x.y.<build>). */
   build?: number;
+  /** VS Code extension publisher.name override (also derives <name>.vsix). */
+  id?: string;
+  /** Default ZenTao URL pre-filled in VS Code extension. */
+  zentaoUrl?: string;
+  /** Default AI commit gateway URL pre-filled in VS Code package.json. */
+  gatewayUrl?: string;
+  /** Default model field name pre-filled in VS Code package.json. */
+  modelField?: string;
 }
 
 export interface RepackResult {
@@ -28,9 +34,24 @@ export interface RepackResult {
   written: string[];
 }
 
-const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+export interface DesktopPackageEntry {
+  version: string;
+  archive: string;
+  sha256: string;
+  build?: number;
+  latestArchive?: string;
+}
+
+export interface DesktopUpdateManifest {
+  schemaVersion: 1;
+  version: string;
+  build: number;
+  archive: string;
+  sha256: string;
+  packages: Partial<Record<"orca" | "paseo" | "dsh" | "opencode", DesktopPackageEntry>>;
+}
+
 const VSCODE_ID_RE = /^([a-z0-9][a-z0-9-]*)\.([a-z0-9][a-z0-9-]*)$/i;
-const SAFE_FILENAME_RE = /^[A-Za-z0-9._-]+\.vsix$/;
 
 function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
@@ -39,8 +60,8 @@ function sha256Hex(bytes: Uint8Array): string {
 function validateHttpUrl(
   value: string,
   label: string,
-  options: { allowSearch?: boolean; trailingSlash?: boolean } = {},
-): string {
+  options: { allowSearch?: boolean } = {},
+): URL {
   const trimmed = value.trim();
   let url: URL;
   try {
@@ -54,10 +75,22 @@ function validateHttpUrl(
   if (!options.allowSearch && url.search) {
     throw new Error(`Invalid ${label}: query parameters are not allowed`);
   }
-  if (options.trailingSlash && !url.pathname.endsWith("/")) {
-    throw new Error(`Invalid ${label}: URL must end with "/"`);
+  return url;
+}
+
+function resolveVsCodeFeedUrl(raw: string): string {
+  const url = validateHttpUrl(raw, "--update-url", { allowSearch: true });
+  if (url.pathname.endsWith(".json")) return url.href;
+  const base = url.pathname.endsWith("/") ? url.href : `${url.origin}${url.pathname}/`;
+  return new URL("latest.json", base).href;
+}
+
+function resolveDesktopUpdateBase(raw: string): string {
+  const url = validateHttpUrl(raw, "--update-url");
+  if (!url.pathname.endsWith("/")) {
+    url.pathname = `${url.pathname}/`;
   }
-  return options.trailingSlash ? url.href : trimmed;
+  return url.href;
 }
 
 function escapeXmlAttr(value: string): string {
@@ -105,56 +138,62 @@ function upsertTarEntry(entries: TarEntry[], path: string, data: Uint8Array): vo
   }
 }
 
+function readArchiveVersion(archiveBytes: Uint8Array, manifestFile: string): string | undefined {
+  try {
+    const entries = parseTarGz(archiveBytes);
+    const entry = entries.find((item) => item.type === "file" && item.path === manifestFile);
+    if (!entry) return undefined;
+    const parsed = JSON.parse(Buffer.from(entry.data).toString("utf8")) as { version?: unknown };
+    return typeof parsed.version === "string" && parsed.version.trim()
+      ? parsed.version.trim()
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function applyBuildToVersion(version: string, build: number): string {
+  if (!Number.isSafeInteger(build) || build <= 0) {
+    throw new Error(`Invalid --build "${String(build)}". Expected a positive integer.`);
+  }
+  if (!/\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+    throw new Error(`Cannot apply --build to non-semver version "${version}".`);
+  }
+  return version.replace(/\.\d+(?:-[0-9A-Za-z.-]+)?$/, `.${build}`);
+}
+
 export function repackVsixBytes(
   vsixBytes: Uint8Array,
   options: Pick<
     RepackOptions,
-    | "vscodeFeedUrl"
-    | "vscodeFilename"
-    | "vscodeId"
-    | "vscodeVersion"
-    | "defaultZenTaoUrl"
-    | "defaultGatewayUrl"
-    | "defaultModelField"
+    "updateUrl" | "build" | "id" | "zentaoUrl" | "gatewayUrl" | "modelField"
   >,
 ): { vsixBytes: Uint8Array; filename: string; manifestJson: string } {
-  const filename = options.vscodeFilename?.trim() || "zentao-workbench.vsix";
-  if (!SAFE_FILENAME_RE.test(filename)) {
-    throw new Error(`Invalid --vscode-filename "${filename}". Expected a .vsix filename.`);
-  }
-
-  const updateManifestUrl = options.vscodeFeedUrl
-    ? validateHttpUrl(options.vscodeFeedUrl, "--vscode-feed-url", { allowSearch: true })
+  const updateManifestUrl = options.updateUrl ? resolveVsCodeFeedUrl(options.updateUrl) : undefined;
+  const defaultZenTaoUrl = options.zentaoUrl
+    ? validateHttpUrl(options.zentaoUrl, "--zentao-url").href.replace(/\/+$/, "")
     : undefined;
-  const defaultZenTaoUrl = options.defaultZenTaoUrl
-    ? validateHttpUrl(options.defaultZenTaoUrl, "--default-zentao-url")
+  const defaultGatewayUrl = options.gatewayUrl
+    ? validateHttpUrl(options.gatewayUrl, "--gateway-url").href.replace(/\/+$/, "")
     : undefined;
-  const defaultGatewayUrl = options.defaultGatewayUrl
-    ? validateHttpUrl(options.defaultGatewayUrl, "--default-gateway-url")
-    : undefined;
-  const defaultModelField = options.defaultModelField?.trim();
+  const defaultModelField = options.modelField?.trim();
   if (
     defaultModelField &&
     (defaultModelField.length > 128 ||
       [...defaultModelField].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127))
   ) {
-    throw new Error("Invalid --default-model-field value.");
+    throw new Error("Invalid --model-field value.");
   }
 
   let publisherOverride: string | undefined;
   let nameOverride: string | undefined;
-  if (options.vscodeId) {
-    const match = VSCODE_ID_RE.exec(options.vscodeId.trim());
+  if (options.id) {
+    const match = VSCODE_ID_RE.exec(options.id.trim());
     if (!match) {
-      throw new Error(`Invalid --vscode-id "${options.vscodeId}". Expected "<publisher>.<name>".`);
+      throw new Error(`Invalid --id "${options.id}". Expected "<publisher>.<name>".`);
     }
     publisherOverride = match[1];
     nameOverride = match[2];
-  }
-  if (options.vscodeVersion && !SEMVER_RE.test(options.vscodeVersion.trim())) {
-    throw new Error(
-      `Invalid --vscode-version "${options.vscodeVersion}". Expected semver e.g. 0.1.42.`,
-    );
   }
 
   const entries = parseZip(vsixBytes);
@@ -183,10 +222,14 @@ export function repackVsixBytes(
     pkg.name = nameOverride;
     pkgChanged = true;
   }
-  if (options.vscodeVersion) {
-    pkg.version = options.vscodeVersion.trim();
+  let nextVersion: string | undefined;
+  if (options.build !== undefined) {
+    if (!pkg.version) throw new Error("Invalid VSIX package.json: missing version");
+    nextVersion = applyBuildToVersion(pkg.version, options.build);
+    pkg.version = nextVersion;
     pkgChanged = true;
   }
+
   const props = pkg.contributes?.configuration?.properties;
   if (defaultGatewayUrl !== undefined && props?.["devToolkit.commitMessage.baseUrl"]) {
     props["devToolkit.commitMessage.baseUrl"].default = defaultGatewayUrl;
@@ -201,13 +244,13 @@ export function repackVsixBytes(
     pkgEntry.data = new Uint8Array(Buffer.from(`${JSON.stringify(pkg, null, 2)}\n`, "utf8"));
   }
 
-  if (publisherOverride || nameOverride || options.vscodeVersion) {
+  if (publisherOverride || nameOverride || nextVersion) {
     const xmlEntry = entries.find((entry) => entry.path === "extension.vsixmanifest");
     if (xmlEntry) {
       const updatedXml = patchVsixManifestXml(Buffer.from(xmlEntry.data).toString("utf8"), {
         id: nameOverride,
         publisher: publisherOverride,
-        version: options.vscodeVersion?.trim(),
+        version: nextVersion,
       });
       xmlEntry.data = new Uint8Array(Buffer.from(updatedXml, "utf8"));
     }
@@ -229,6 +272,7 @@ export function repackVsixBytes(
     throw new Error("Invalid VSIX package.json metadata");
   }
 
+  const filename = `${pkg.name}.vsix`;
   const repacked = createZip(entries);
   const manifest = {
     schemaVersion: 1,
@@ -246,40 +290,9 @@ export function repackVsixBytes(
   };
 }
 
-export interface DesktopPackageEntry {
-  version: string;
-  archive: string;
-  sha256: string;
-  build?: number;
-  latestArchive?: string;
-}
-
-export interface DesktopUpdateManifest {
-  schemaVersion: 1;
-  version: string;
-  build: number;
-  archive: string;
-  sha256: string;
-  packages: Partial<Record<"orca" | "paseo" | "dsh" | "opencode", DesktopPackageEntry>>;
-}
-
-function readArchiveVersion(archiveBytes: Uint8Array, manifestFile: string): string | undefined {
-  try {
-    const entries = parseTarGz(archiveBytes);
-    const entry = entries.find((item) => item.type === "file" && item.path === manifestFile);
-    if (!entry) return undefined;
-    const parsed = JSON.parse(Buffer.from(entry.data).toString("utf8")) as { version?: unknown };
-    return typeof parsed.version === "string" && parsed.version.trim()
-      ? parsed.version.trim()
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export function repackOrcaArchiveBytes(
   archiveBytes: Uint8Array,
-  options: Pick<RepackOptions, "orcaUpdateBase" | "build">,
+  options: Pick<RepackOptions, "updateUrl" | "build">,
 ): {
   archiveBytes: Uint8Array;
   sourceVersion: string;
@@ -289,12 +302,10 @@ export function repackOrcaArchiveBytes(
   manifest?: DesktopUpdateManifest;
   manifestJson?: string;
 } {
-  const updateBase = options.orcaUpdateBase
-    ? validateHttpUrl(options.orcaUpdateBase, "--orca-update-base", { trailingSlash: true })
-    : undefined;
+  const updateBase = options.updateUrl ? resolveDesktopUpdateBase(options.updateUrl) : undefined;
   const build = options.build;
   if (updateBase && (build === undefined || !Number.isSafeInteger(build) || build <= 0)) {
-    throw new Error("--build <positive-integer> is required when --orca-update-base is set.");
+    throw new Error("--build <positive-integer> is required when --update-url is set for desktop.");
   }
   if (build !== undefined && (!Number.isSafeInteger(build) || build <= 0)) {
     throw new Error(`Invalid --build "${String(build)}". Expected a positive integer.`);
@@ -317,14 +328,12 @@ export function repackOrcaArchiveBytes(
       : "0.0.0";
   let orcaVersion = sourceVersion;
 
-  if (build !== undefined) {
-    if (typeof parsedManifest.version === "string" && /\.\d+$/.test(parsedManifest.version)) {
-      orcaVersion = parsedManifest.version.replace(/\.\d+$/, `.${build}`);
-      parsedManifest.version = orcaVersion;
-      manifestEntry.data = new Uint8Array(
-        Buffer.from(`${JSON.stringify(parsedManifest, null, 2)}\n`, "utf8"),
-      );
-    }
+  if (build !== undefined && typeof parsedManifest.version === "string") {
+    orcaVersion = applyBuildToVersion(parsedManifest.version, build);
+    parsedManifest.version = orcaVersion;
+    manifestEntry.data = new Uint8Array(
+      Buffer.from(`${JSON.stringify(parsedManifest, null, 2)}\n`, "utf8"),
+    );
   }
 
   if (updateBase && build !== undefined) {
@@ -378,93 +387,66 @@ export async function runRepack(
   log: (line: string) => void = console.log,
 ): Promise<RepackResult> {
   const outDir = resolve(options.out);
-  const only = options.only ?? "all";
+  await mkdir(outDir, { recursive: true });
   const written: string[] = [];
 
-  if (only === "all" || only === "vscode") {
+  if (options.target === "vscode") {
     const raw = await loadClientBytes("vscode");
     const result = repackVsixBytes(raw, options);
-    const vscodeDir = join(outDir, "vscode");
-    await mkdir(vscodeDir, { recursive: true });
-    const vsixPath = join(vscodeDir, result.filename);
-    const manifestPath = join(vscodeDir, "latest.json");
+    const vsixPath = join(outDir, result.filename);
+    const manifestPath = join(outDir, "latest.json");
     await writeFile(vsixPath, result.vsixBytes);
     await writeFile(manifestPath, result.manifestJson, "utf8");
     written.push(vsixPath, manifestPath);
     log(`Repacked VS Code extension -> ${vsixPath}`);
     log(`Wrote VS Code update manifest -> ${manifestPath}`);
+    return { outDir, written };
   }
 
-  if (only === "orca") {
-    const raw = await loadClientBytes("orca");
-    const result = repackOrcaArchiveBytes(raw, options);
-    const orcaDir = join(outDir, "orca");
-    await mkdir(orcaDir, { recursive: true });
-    const latestArchive = join(orcaDir, "zentao-workbench-orca.tar.gz");
-    await writeFile(latestArchive, result.archiveBytes);
-    written.push(latestArchive);
-    if (result.versionedFilename && result.manifestJson) {
-      const versionedPath = join(orcaDir, result.versionedFilename);
-      const manifestPath = join(orcaDir, "latest.json");
-      await writeFile(versionedPath, result.archiveBytes);
-      await writeFile(manifestPath, result.manifestJson, "utf8");
-      written.push(versionedPath, manifestPath);
-      log(`Repacked Orca plugin -> ${versionedPath}`);
-      log(`Wrote Orca update manifest -> ${manifestPath}`);
-    } else {
-      log(`Exported Orca plugin -> ${latestArchive}`);
-    }
+  const orcaRaw = await loadClientBytes("orca");
+  const orcaResult = repackOrcaArchiveBytes(orcaRaw, options);
+  const orcaLatest = join(outDir, "zentao-workbench-orca.tar.gz");
+  await writeFile(orcaLatest, orcaResult.archiveBytes);
+  written.push(orcaLatest);
+  if (orcaResult.versionedFilename) {
+    const versionedPath = join(outDir, orcaResult.versionedFilename);
+    await writeFile(versionedPath, orcaResult.archiveBytes);
+    written.push(versionedPath);
+    log(`Repacked Orca plugin -> ${versionedPath}`);
+  } else {
+    log(`Exported Orca plugin -> ${orcaLatest}`);
   }
 
-  if (only === "all" || only === "desktop") {
-    const desktopDir = join(outDir, "desktop");
-    await mkdir(desktopDir, { recursive: true });
-
-    const orcaRaw = await loadClientBytes("orca");
-    const orcaResult = repackOrcaArchiveBytes(orcaRaw, options);
-    const orcaLatest = join(desktopDir, "zentao-workbench-orca.tar.gz");
-    await writeFile(orcaLatest, orcaResult.archiveBytes);
-    written.push(orcaLatest);
-    if (orcaResult.versionedFilename) {
-      const versionedPath = join(desktopDir, orcaResult.versionedFilename);
-      await writeFile(versionedPath, orcaResult.archiveBytes);
-      written.push(versionedPath);
-      log(`Repacked Orca plugin -> ${versionedPath}`);
-    } else {
-      log(`Exported Orca plugin -> ${orcaLatest}`);
-    }
-
-    const packages: DesktopUpdateManifest["packages"] = {
-      ...(orcaResult.manifest?.packages ?? {}),
+  const packages: DesktopUpdateManifest["packages"] = {
+    ...(orcaResult.manifest?.packages ?? {}),
+  };
+  for (const client of ["paseo", "dsh", "opencode"] as const) {
+    const raw = await loadClientBytes(client);
+    const filename = `zentao-workbench-${client}.tar.gz`;
+    const dest = join(outDir, filename);
+    await writeFile(dest, raw);
+    written.push(dest);
+    log(`Exported ${client} plugin -> ${dest}`);
+    const pkgVersion =
+      client === "paseo"
+        ? orcaResult.sourceVersion
+        : (readArchiveVersion(raw, "package.json") ?? orcaResult.sourceVersion);
+    packages[client] = {
+      version: pkgVersion,
+      archive: filename,
+      sha256: sha256Hex(raw),
     };
-    for (const client of ["paseo", "dsh", "opencode"] as const) {
-      const raw = await loadClientBytes(client);
-      const filename = `zentao-workbench-${client}.tar.gz`;
-      const dest = join(desktopDir, filename);
-      await writeFile(dest, raw);
-      written.push(dest);
-      log(`Exported ${client} plugin -> ${dest}`);
-      const pkgVersion =
-        client === "paseo"
-          ? orcaResult.sourceVersion
-          : (readArchiveVersion(raw, "package.json") ?? orcaResult.sourceVersion);
-      packages[client] = {
-        version: pkgVersion,
-        archive: filename,
-        sha256: sha256Hex(raw),
-      };
-    }
+  }
 
-    if (orcaResult.manifest) {
-      const unified: DesktopUpdateManifest = {
-        ...orcaResult.manifest,
-        packages,
-      };
-      const manifestPath = join(desktopDir, "latest.json");
-      await writeFile(manifestPath, `${JSON.stringify(unified, null, 2)}\n`, "utf8");
-      written.push(manifestPath);
-      log(`Wrote desktop update manifest -> ${manifestPath}`);
-    }
+  if (orcaResult.manifest) {
+    const unified: DesktopUpdateManifest = {
+      ...orcaResult.manifest,
+      packages,
+    };
+    const manifestPath = join(outDir, "latest.json");
+    await writeFile(manifestPath, `${JSON.stringify(unified, null, 2)}\n`, "utf8");
+    written.push(manifestPath);
+    log(`Wrote desktop update manifest -> ${manifestPath}`);
   }
 
   return { outDir, written };
