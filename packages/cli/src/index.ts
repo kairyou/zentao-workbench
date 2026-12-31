@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { registerOpenCodePlugin } from "./opencode.js";
 import {
+  type DesktopClientTarget,
   type DesktopPackageEntry,
   type DesktopUpdateManifest,
   type RepackOptions,
@@ -19,6 +20,7 @@ import {
 import { extractTarGz } from "./tar.js";
 
 export {
+  type DesktopClientTarget,
   type DesktopPackageEntry,
   type DesktopUpdateManifest,
   type RepackOptions,
@@ -93,7 +95,7 @@ export function defaultInstallDir(client: Exclude<ClientTarget, "vscode">): stri
   return join(homedir(), ".zentao-workbench", "plugins", client);
 }
 
-const VALID_REPACK_TARGETS = new Set<RepackTarget>(["vscode", "desktop"]);
+const VALID_REPACK_TARGETS = new Set<string>(SUPPORTED_CLIENTS);
 
 export function parseCliArgs(
   argv: readonly string[],
@@ -107,15 +109,34 @@ export function parseCliArgs(
   }
   if (args[0] === "repack") {
     args.shift();
-    const rawTarget = args.shift();
-    if (!rawTarget || !VALID_REPACK_TARGETS.has(rawTarget as RepackTarget)) {
+    const targets: RepackTarget[] = [];
+    while (args.length > 0 && !args[0]?.startsWith("-")) {
+      const token = args.shift() ?? "";
+      for (const part of token.split(",")) {
+        const cleaned = part.trim();
+        if (!cleaned) continue;
+        if (!VALID_REPACK_TARGETS.has(cleaned)) {
+          throw new Error(
+            `Unsupported repack client "${cleaned}". Choose from: ${SUPPORTED_CLIENTS.join(", ")}`,
+          );
+        }
+        if (!targets.includes(cleaned as RepackTarget)) {
+          targets.push(cleaned as RepackTarget);
+        }
+      }
+    }
+    if (targets.length === 0) {
       throw new Error(
-        `Unsupported repack target "${rawTarget ?? ""}". Choose one of: vscode, desktop`,
+        `Missing repack client. Choose one or more of: ${SUPPORTED_CLIENTS.join(", ")}`,
       );
     }
-    const target = rawTarget as RepackTarget;
+    if (targets.includes("vscode") && targets.length > 1) {
+      throw new Error(
+        'Cannot mix "vscode" and desktop clients in one --out directory. Run two repack commands with separate --out directories.',
+      );
+    }
     let out = "";
-    const options: Omit<RepackOptions, "target" | "out"> = {};
+    const options: Omit<RepackOptions, "targets" | "out"> = {};
     for (let i = 0; i < args.length; i++) {
       const flag = args[i];
       const takeValue = () => {
@@ -141,7 +162,7 @@ export function parseCliArgs(
       } else throw new Error(`Unknown option: ${flag}`);
     }
     if (!out) throw new Error("Missing required option: --out <dir>");
-    return { command: "repack", options: { target, out, ...options } };
+    return { command: "repack", options: { targets, out, ...options } };
   }
   if (args[0] === "install") args.shift();
   const rawClient = args.shift();
@@ -178,7 +199,7 @@ export function formatHelp(): string {
     "",
     "Usage:",
     "  npx @zentao-workbench/cli install <client> [options]",
-    "  npx @zentao-workbench/cli repack <vscode|desktop> --out <dir> [options]",
+    "  npx @zentao-workbench/cli repack <client...> --out <dir> [options]",
     "",
     "Clients:",
     "  orca       Install ZenTao Workbench plugin into Orca",

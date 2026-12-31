@@ -40,8 +40,8 @@ npx @zentao-workbench/cli repack vscode \
   --gateway-url https://gateway.example.com/v1 \
   --model-field route_name
 
-# Desktop plugins (Orca, Paseo, DSH, OpenCode) + unified latest.json -> dist/desktop/
-npx @zentao-workbench/cli repack desktop \
+# One or more desktop clients (space- or comma-separated) + unified latest.json -> dist/desktop/
+npx @zentao-workbench/cli repack orca paseo dsh opencode \
   --out ./dist/desktop \
   --update-url https://updates.example.com/desktop/ \
   --build 42

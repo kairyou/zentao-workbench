@@ -4,10 +4,11 @@ import { join, resolve } from "node:path";
 import { createTarGz, parseTarGz, type TarEntry } from "./tar.js";
 import { createZip, parseZip, type ZipEntry } from "./zip.js";
 
-export type RepackTarget = "vscode" | "desktop";
+export type DesktopClientTarget = "orca" | "paseo" | "dsh" | "opencode";
+export type RepackTarget = "vscode" | DesktopClientTarget;
 
 export interface RepackOptions {
-  target: RepackTarget;
+  targets: RepackTarget[];
   out: string;
   /** Remote release tag when repackaging from GitHub Releases instead of bundled assets. */
   version?: string;
@@ -45,9 +46,9 @@ export interface DesktopPackageEntry {
 export interface DesktopUpdateManifest {
   schemaVersion: 1;
   version: string;
-  build: number;
-  archive: string;
-  sha256: string;
+  build?: number;
+  archive?: string;
+  sha256?: string;
   packages: Partial<Record<"orca" | "paseo" | "dsh" | "opencode", DesktopPackageEntry>>;
 }
 
@@ -386,11 +387,22 @@ export async function runRepack(
   ) => Promise<Uint8Array>,
   log: (line: string) => void = console.log,
 ): Promise<RepackResult> {
+  const uniqueTargets = [...new Set(options.targets)];
+  if (uniqueTargets.length === 0) {
+    throw new Error("Specify at least one client to repack: vscode, orca, paseo, dsh, opencode.");
+  }
+  const hasVsCode = uniqueTargets.includes("vscode");
+  if (hasVsCode && uniqueTargets.length > 1) {
+    throw new Error(
+      'Cannot mix "vscode" and desktop clients in one --out directory (their latest.json formats differ). Run two repack commands with separate --out directories.',
+    );
+  }
+
   const outDir = resolve(options.out);
   await mkdir(outDir, { recursive: true });
   const written: string[] = [];
 
-  if (options.target === "vscode") {
+  if (hasVsCode) {
     const raw = await loadClientBytes("vscode");
     const result = repackVsixBytes(raw, options);
     const vsixPath = join(outDir, result.filename);
@@ -403,24 +415,39 @@ export async function runRepack(
     return { outDir, written };
   }
 
-  const orcaRaw = await loadClientBytes("orca");
-  const orcaResult = repackOrcaArchiveBytes(orcaRaw, options);
-  const orcaLatest = join(outDir, "zentao-workbench-orca.tar.gz");
-  await writeFile(orcaLatest, orcaResult.archiveBytes);
-  written.push(orcaLatest);
-  if (orcaResult.versionedFilename) {
-    const versionedPath = join(outDir, orcaResult.versionedFilename);
-    await writeFile(versionedPath, orcaResult.archiveBytes);
-    written.push(versionedPath);
-    log(`Repacked Orca plugin -> ${versionedPath}`);
-  } else {
-    log(`Exported Orca plugin -> ${orcaLatest}`);
+  const desktopClients = uniqueTargets as DesktopClientTarget[];
+
+  let orcaResult: ReturnType<typeof repackOrcaArchiveBytes> | undefined;
+  const packages: DesktopUpdateManifest["packages"] = {};
+
+  if (desktopClients.includes("orca")) {
+    const orcaRaw = await loadClientBytes("orca");
+    orcaResult = repackOrcaArchiveBytes(orcaRaw, options);
+    const orcaLatest = join(outDir, "zentao-workbench-orca.tar.gz");
+    await writeFile(orcaLatest, orcaResult.archiveBytes);
+    written.push(orcaLatest);
+    if (orcaResult.versionedFilename) {
+      const versionedPath = join(outDir, orcaResult.versionedFilename);
+      await writeFile(versionedPath, orcaResult.archiveBytes);
+      written.push(versionedPath);
+      log(`Repacked Orca plugin -> ${versionedPath}`);
+    } else {
+      log(`Exported Orca plugin -> ${orcaLatest}`);
+    }
+    if (orcaResult.manifest?.packages.orca) {
+      packages.orca = orcaResult.manifest.packages.orca;
+    } else {
+      packages.orca = {
+        version: orcaResult.orcaVersion,
+        archive: "zentao-workbench-orca.tar.gz",
+        sha256: orcaResult.sha256,
+      };
+    }
   }
 
-  const packages: DesktopUpdateManifest["packages"] = {
-    ...(orcaResult.manifest?.packages ?? {}),
-  };
-  for (const client of ["paseo", "dsh", "opencode"] as const) {
+  let fallbackVersion = orcaResult?.sourceVersion;
+  for (const client of desktopClients) {
+    if (client === "orca") continue;
     const raw = await loadClientBytes(client);
     const filename = `zentao-workbench-${client}.tar.gz`;
     const dest = join(outDir, filename);
@@ -429,8 +456,9 @@ export async function runRepack(
     log(`Exported ${client} plugin -> ${dest}`);
     const pkgVersion =
       client === "paseo"
-        ? orcaResult.sourceVersion
-        : (readArchiveVersion(raw, "package.json") ?? orcaResult.sourceVersion);
+        ? (fallbackVersion ?? "0.0.0")
+        : (readArchiveVersion(raw, "package.json") ?? fallbackVersion ?? "0.0.0");
+    if (!fallbackVersion && pkgVersion !== "0.0.0") fallbackVersion = pkgVersion;
     packages[client] = {
       version: pkgVersion,
       archive: filename,
@@ -438,13 +466,26 @@ export async function runRepack(
     };
   }
 
-  if (orcaResult.manifest) {
+  if (orcaResult?.manifest) {
     const unified: DesktopUpdateManifest = {
       ...orcaResult.manifest,
       packages,
     };
     const manifestPath = join(outDir, "latest.json");
     await writeFile(manifestPath, `${JSON.stringify(unified, null, 2)}\n`, "utf8");
+    written.push(manifestPath);
+    log(`Wrote desktop update manifest -> ${manifestPath}`);
+  } else if (options.updateUrl) {
+    // Single non-Orca desktop client with --update-url: emit packages-only manifest.
+    resolveDesktopUpdateBase(options.updateUrl);
+    const manifest: DesktopUpdateManifest = {
+      schemaVersion: 1,
+      version: fallbackVersion ?? "0.0.0",
+      ...(options.build !== undefined ? { build: options.build } : {}),
+      packages,
+    };
+    const manifestPath = join(outDir, "latest.json");
+    await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
     written.push(manifestPath);
     log(`Wrote desktop update manifest -> ${manifestPath}`);
   }

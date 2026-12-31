@@ -188,7 +188,7 @@ describe("repackOrcaArchiveBytes", () => {
 });
 
 describe("parseCliArgs and repackClients end-to-end", () => {
-  it("parses repack vscode/desktop targets and writes flat outputs directly into --out", async () => {
+  it("parses space- and comma-separated clients and writes flat outputs directly into --out", async () => {
     const parsedVsCode = parseCliArgs([
       "repack",
       "vscode",
@@ -210,7 +210,7 @@ describe("parseCliArgs and repackClients end-to-end", () => {
     expect(parsedVsCode).toEqual({
       command: "repack",
       options: {
-        target: "vscode",
+        targets: ["vscode"],
         out: "./dist/vscode",
         updateUrl: "https://updates.example.com/vscode/",
         build: 42,
@@ -221,9 +221,12 @@ describe("parseCliArgs and repackClients end-to-end", () => {
       },
     });
 
-    const parsedDesktop = parseCliArgs([
+    const parsedSpace = parseCliArgs([
       "repack",
-      "desktop",
+      "orca",
+      "paseo",
+      "dsh",
+      "opencode",
       "--out",
       "./dist/desktop",
       "--update-url",
@@ -231,18 +234,30 @@ describe("parseCliArgs and repackClients end-to-end", () => {
       "--build",
       "42",
     ]);
-    expect(parsedDesktop).toEqual({
+    expect(parsedSpace).toEqual({
       command: "repack",
       options: {
-        target: "desktop",
+        targets: ["orca", "paseo", "dsh", "opencode"],
         out: "./dist/desktop",
         updateUrl: "https://updates.example.com/desktop/",
         build: 42,
       },
     });
 
+    const parsedComma = parseCliArgs(["repack", "orca,paseo,orca", "--out", "./dist/desktop"]);
+    expect(parsedComma).toEqual({
+      command: "repack",
+      options: {
+        targets: ["orca", "paseo"],
+        out: "./dist/desktop",
+      },
+    });
+
     expect(() => parseCliArgs(["repack", "invalid", "--out", "./x"])).toThrow(
-      /Unsupported repack target/,
+      /Unsupported repack client/,
+    );
+    expect(() => parseCliArgs(["repack", "vscode", "orca", "--out", "./x"])).toThrow(
+      /Cannot mix "vscode"/,
     );
 
     const dir = await mkdtemp(join(tmpdir(), "zentao-cli-repack-"));
@@ -269,7 +284,7 @@ describe("parseCliArgs and repackClients end-to-end", () => {
 
     const vsResult = await repackClients(
       {
-        target: "vscode",
+        targets: ["vscode"],
         out: vscodeOut,
         bundledDir,
         updateUrl: "https://updates.example.com/vscode/",
@@ -286,7 +301,7 @@ describe("parseCliArgs and repackClients end-to-end", () => {
 
     const desktopResult = await repackClients(
       {
-        target: "desktop",
+        targets: ["orca", "paseo", "dsh", "opencode"],
         out: desktopOut,
         bundledDir,
         updateUrl: "https://updates.example.com/desktop/",
@@ -309,5 +324,36 @@ describe("parseCliArgs and repackClients end-to-end", () => {
     expect(await readFile(join(desktopOut, "zentao-workbench-paseo.tar.gz"))).toBeTruthy();
     expect(await readFile(join(desktopOut, "zentao-workbench-dsh.tar.gz"))).toBeTruthy();
     expect(await readFile(join(desktopOut, "zentao-workbench-opencode.tar.gz"))).toBeTruthy();
+
+    // Single desktop client target (e.g. orca-only or dsh-only)
+    const orcaOnlyOut = join(dir, "orca-only");
+    const orcaOnly = await repackClients(
+      {
+        targets: ["orca"],
+        out: orcaOnlyOut,
+        bundledDir,
+        updateUrl: "https://updates.example.com/orca/",
+        build: 42,
+      },
+      () => {},
+    );
+    expect(orcaOnly.written).toHaveLength(3);
+    const orcaOnlyManifest = JSON.parse(await readFile(join(orcaOnlyOut, "latest.json"), "utf8"));
+    expect(Object.keys(orcaOnlyManifest.packages)).toEqual(["orca"]);
+
+    const dshOnlyOut = join(dir, "dsh-only");
+    const dshOnly = await repackClients(
+      {
+        targets: ["dsh"],
+        out: dshOnlyOut,
+        bundledDir,
+        updateUrl: "https://updates.example.com/dsh/",
+      },
+      () => {},
+    );
+    expect(dshOnly.written).toHaveLength(2);
+    const dshManifest = JSON.parse(await readFile(join(dshOnlyOut, "latest.json"), "utf8"));
+    expect(Object.keys(dshManifest.packages)).toEqual(["dsh"]);
+    expect(dshManifest.packages.dsh.version).toBe("0.1.7");
   });
 });
