@@ -1,6 +1,6 @@
 {
   "name": "@zentao-workbench/mcp",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Model Context Protocol (MCP) server for ZenTao PMS (ZenTao 12 ~ 22) — tasks, bugs, stories, work hours, and safe lifecycle transitions for AI coding agents.",
   "license": "MIT",
   "homepage": "https://github.com/kairyou/zentao-workbench#readme",
